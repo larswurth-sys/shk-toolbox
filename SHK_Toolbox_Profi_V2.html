@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10263d"><meta name="description" content="SHK Toolbox Profi – technische Rechner für Heizung, Ölfeuerung, Trinkwasser und MAG.">
+<title>SHK Toolbox Profi V2</title>
+<style>
+:root{--bg:#eef3f7;--panel:#fff;--ink:#172b3d;--muted:#607487;--line:#d7e1e9;--blue:#1261a0;--navy:#10263d;--teal:#087f8c;--good:#16794b;--warn:#a15c00;--bad:#b42318;--shadow:0 8px 26px #10263d12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#10263d,#174e76);color:white;padding:22px max(16px,calc((100vw - 1200px)/2));}
+h1{font-size:clamp(1.55rem,4vw,2.25rem);margin:0 0 5px}header p{margin:0;color:#d9e8f4}.wrap{max-width:1200px;margin:auto;padding:16px}
+.nav{display:flex;gap:8px;overflow:auto;padding:3px 0 14px;position:sticky;top:0;background:var(--bg);z-index:5}
+.nav button{white-space:nowrap;border:1px solid var(--line);border-radius:999px;background:#fff;padding:9px 14px;color:var(--ink);font-weight:650}
+.nav button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-size:1.13rem;margin:0 0 12px}.card h3{font-size:1rem;margin:16px 0 8px}.sub{color:var(--muted);font-size:.88rem;margin:-5px 0 12px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:.84rem;font-weight:650;color:#344b5e;margin-bottom:4px}
+input,select{width:100%;min-height:44px;padding:10px 11px;border:1px solid #bdcbd7;border-radius:9px;background:#fff;color:var(--ink);font:inherit}
+input:focus,select:focus,button:focus{outline:3px solid #65b5e8;outline-offset:1px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button.primary{background:var(--blue);color:white;border:0;border-radius:9px;padding:11px 15px;font-weight:700}
+button.secondary{background:#e8f0f6;color:#21425d;border:1px solid var(--line);border-radius:9px;padding:10px 13px;font-weight:650}
+.result{margin-top:12px;padding:12px;border-radius:10px;background:#edf6fb;border-left:4px solid var(--blue);font-weight:650;min-height:46px}
+.note{margin-top:10px;background:#fff8e9;border:1px solid #f0d7a6;color:#67450e;padding:10px 12px;border-radius:9px;font-size:.86rem}
+.ok{background:#eaf7ef;border-left-color:var(--good)}.warning{background:#fff5e8;border-left-color:var(--warn)}.danger{background:#fff0ef;border-left-color:var(--bad)}
+.section{display:none}.section.active{display:block}.full{grid-column:1/-1}
+small,.muted{color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}th{background:#f3f7fa}
+.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#e8f0f6;font-size:.78rem;font-weight:700}
+footer{color:var(--muted);font-size:.82rem;padding:20px 4px 35px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.fields{grid-template-columns:1fr 1fr}.wrap{padding:12px}.card{padding:14px}}
+@media(max-width:390px){.fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>SHK Toolbox Profi V2</h1><p>Heizung · Hydraulik · Öl & Gas · Trinkwasser · MAG – mobil optimiert</p></header>
+<div class="wrap">
+<nav class="nav" aria-label="Werkzeugbereiche">
+<button class="active" data-tab="hydraulik">Hydraulik</button><button data-tab="heizkoerper">Heizkörper & Ventile</button><button data-tab="oel">Ölbrenner & Düse</button><button data-tab="gas">Gasfeuerung</button><button data-tab="mag">MAG-Auslegung</button><button data-tab="trinkwasser">Legionellenprüfung</button><button data-tab="info">Hinweise</button>
+</nav>
+<section id="hydraulik" class="section active"><div class="grid">
+<article class="card"><h2>Volumenstromrechner</h2><p class="sub">Wärmeleistung und Spreizung → Volumenstrom</p>
+<div class="fields"><div><label>Heizleistung (kW)</label><input id="v_kw" type="number" step=".1" placeholder="z. B. 25"></div><div><label>Temperaturspreizung ΔT (K)</label><input id="v_dt" type="number" step=".1" placeholder="z. B. 15"></div></div>
+<button class="primary" onclick="volFlow()">Berechnen</button><div class="result" id="v_out">Ergebnis erscheint hier.</div>
+<div class="note">Näherungsformel für Wasser: V̇ = P / (1,163 × ΔT). Bei Glykolgemischen oder abweichender Wärmekapazität korrigieren. Ergebnis in m³/h und l/h.</div></article>
+<article class="card"><h2>Rohrinhalt</h2><p class="sub">Rohrvolumen aus Innendurchmesser und Länge</p>
+<div class="fields"><div><label>Rohr-Innendurchmesser (mm)</label><input id="r_d" type="number" step=".1" placeholder="z. B. 20"></div><div><label>Rohrlänge (m)</label><input id="r_l" type="number" step=".1" placeholder="z. B. 35"></div></div>
+<button class="primary" onclick="pipeVol()">Berechnen</button><div class="result" id="r_out">Ergebnis erscheint hier.</div>
+<div class="note">Berechnung mit tatsächlichem Innendurchmesser, nicht Nennweite oder Außendurchmesser. Armaturen, Verteiler und Speicher zusätzlich berücksichtigen.</div></article>
+<article class="card"><h2>Fließgeschwindigkeit</h2><p class="sub">Volumenstrom und Rohr-Innendurchmesser → m/s</p>
+<div class="fields"><div><label>Volumenstrom (l/min)</label><input id="f_q" type="number" step=".1" placeholder="z. B. 18"></div><div><label>Rohr-Innendurchmesser (mm)</label><input id="f_d" type="number" step=".1" placeholder="z. B. 20"></div></div>
+<button class="primary" onclick="velocity()">Berechnen</button><div class="result" id="f_out">Ergebnis erscheint hier.</div>
+<div class="note">Hydraulische Orientierung: dauerhaft hohe Geschwindigkeiten erhöhen Druckverlust und Geräuschrisiko. Zulässige Werte projekt- und normabhängig prüfen.</div></article>
+<article class="card"><h2>Düse → kW mit Pumpendruck</h2><p class="sub">Düsen-Nennleistung auf tatsächlichen Pumpendruck umrechnen</p>
+<div class="fields"><div><label>Düsengröße (US gal/h)</label><input id="n_gph" type="number" step=".01" placeholder="z. B. 0.60"></div><div><label>Öldruck an der Pumpe (bar)</label><input id="n_bar" type="number" step=".1" placeholder="z. B. 10"></div><div><label>Bezugsdruck der Düse (bar)</label><input id="n_ref" type="number" value="7" step=".1"></div><div><label>Wirkungsgrad (%, optional)</label><input id="n_eff" type="number" value="90" step="1"></div></div>
+<button class="primary" onclick="nozzlePower()">Berechnen</button><div class="result" id="n_out">Ergebnis erscheint hier.</div>
+<div class="note">Näherung: Durchsatz skaliert mit √(Pumpendruck/Bezugsdruck). Umrechnung mit Heizwert ca. 11,9 kWh/l. Reale Brennerleistung hängt u. a. von Ölqualität, Düse, Sprühbild, Brennerkopf und Einstellung ab; Abgasmessung ist maßgeblich.</div></article>
+</div></section>
+
+
+<section id="heizkoerper" class="section"><div class="grid">
+<article class="card"><h2>Heizkörperleistungsrechner</h2><p class="sub">Nennleistung auf tatsächliche Systemtemperaturen umrechnen</p>
+<div class="fields">
+<div><label>Nennleistung bei ΔT50 (W)</label><input id="hk_nom" type="number" placeholder="z. B. 1500"></div>
+<div><label>Norm-Vorlauf (°C)</label><input id="hk_nv" type="number" value="75"></div>
+<div><label>Norm-Rücklauf (°C)</label><input id="hk_nr" type="number" value="65"></div>
+<div><label>Norm-Raumtemperatur (°C)</label><input id="hk_nrroom" type="number" value="20"></div>
+<div><label>Ist-Vorlauf (°C)</label><input id="hk_iv" type="number" placeholder="z. B. 55"></div>
+<div><label>Ist-Rücklauf (°C)</label><input id="hk_ir" type="number" placeholder="z. B. 45"></div>
+<div><label>Ist-Raumtemperatur (°C)</label><input id="hk_room" type="number" value="20"></div>
+<div><label>Heizkörperexponent n</label><input id="hk_n" type="number" step=".01" value="1.3"></div>
+</div><button class="primary" onclick="radiatorPower()">Heizkörperleistung berechnen</button><div class="result" id="hk_out">Ergebnis erscheint hier.</div>
+<div class="note">Näherung nach logarithmischer Übertemperatur und Heizkörperexponent. Für genaue Werte Herstellerkennlinien und tatsächliche Normleistung verwenden.</div></article>
+<article class="card"><h2>Vorlauf-/Rücklauf-Temperatur</h2><p class="sub">Mittlere Spreizung und Rücklauftemperatur aus Leistung und Volumenstrom</p>
+<div class="fields"><div><label>Heizleistung (kW)</label><input id="tr_kw" type="number" placeholder="z. B. 12"></div><div><label>Volumenstrom (m³/h)</label><input id="tr_q" type="number" placeholder="z. B. 1.0"></div><div><label>Vorlauftemperatur (°C)</label><input id="tr_v" type="number" placeholder="z. B. 55"></div><div><label>Alternativ: Rücklauf (°C)</label><input id="tr_r" type="number" placeholder="optional"></div></div>
+<button class="primary" onclick="tempCalc()">Temperaturen berechnen</button><div class="result" id="tr_out">Ergebnis erscheint hier.</div>
+<div class="note">Für Wasser: ΔT ≈ P/(1,163 × V̇). Bei Frostschutzgemischen gelten andere Stoffwerte. Die Berechnung ermittelt keine erforderliche Heizkurve.</div></article>
+<article class="card"><h2>Kv- und Kvs-Wert</h2><p class="sub">Volumenstrom und Druckverlust → erforderlicher Kv-Wert</p>
+<div class="fields"><div><label>Volumenstrom (m³/h)</label><input id="kv_q" type="number" step=".01" placeholder="z. B. 0.25"></div><div><label>Druckverlust am Ventil (kPa)</label><input id="kv_dp" type="number" step=".1" placeholder="z. B. 10"></div><div><label>Mediumdichte relativ zu Wasser</label><input id="kv_sg" type="number" step=".01" value="1"></div><div><label>Ventilautorität (optional)</label><input id="kv_auth" type="number" step=".01" placeholder="z. B. 0.5"></div></div>
+<button class="primary" onclick="kvCalc()">Kv berechnen</button><div class="result" id="kv_out">Ergebnis erscheint hier.</div>
+<div class="note">Kv = Q × √(SG / Δp[bar]). Kvs ist der Kv-Wert bei vollständig geöffnetem Ventil; für die Auswahl nächstpassenden Kvs-Wert, Ventilautorität und Herstellerkennlinie prüfen.</div></article>
+<article class="card"><h2>Heizungsinhalt – Rohrnetz & Heizkörper</h2><p class="sub">Einzelvolumen addieren und Anlageninhalt summieren</p>
+<div class="fields"><div><label>Rohrvolumen (Liter, aus Rohrinhalt-Rechner)</label><input id="sys_pipe" type="number" value="0"></div><div><label>Anzahl Heizkörper</label><input id="sys_count" type="number" value="0"></div><div><label>Inhalt je Heizkörper (Liter)</label><input id="sys_each" type="number" step=".1" placeholder="z. B. 8"></div><div><label>Speicher / Puffer (Liter)</label><input id="sys_tank" type="number" value="0"></div><div><label>Sonstige Komponenten (Liter)</label><input id="sys_other" type="number" value="0"></div></div>
+<button class="primary" onclick="systemVolume()">Anlageninhalt berechnen</button><div class="result" id="sys_out">Ergebnis erscheint hier.</div>
+<div class="note">Bei Heizkörpern Herstellerinhalt verwenden. Rohrnetz über tatsächliche Innendurchmesser und Längen berechnen; Verteiler, Wärmeerzeuger, Wärmetauscher und Armaturen ergänzen.</div></article>
+</div></section>
+
+<section id="oel" class="section"><div class="grid">
+<article class="card"><h2>Ölmenge l/h</h2><p class="sub">Düsen-Nennwert und Pumpendruck → Liter pro Stunde</p>
+<div class="fields"><div><label>Düsengröße (US gal/h)</label><input id="o_gph" type="number" step=".01" placeholder="z. B. 0.50"></div><div><label>Pumpendruck (bar)</label><input id="o_bar" type="number" step=".1" placeholder="z. B. 10"></div><div><label>Bezugsdruck (bar)</label><input id="o_ref" type="number" value="7"></div></div>
+<button class="primary" onclick="oilRate()">Berechnen</button><div class="result" id="o_out">Ergebnis erscheint hier.</div>
+<div class="note">1 US gal/h = 3,7854 l/h. Hersteller-Nennwerte gelten für den angegebenen Prüfdruck. Druckänderung nicht als Ersatz für die Brennereinstellung verwenden.</div>
+<h3>Umrechnung kg/h und l/h</h3><div class="fields"><div><label>Öldurchsatz (l/h)</label><input id="mass_l" type="number" step=".01" placeholder="z. B. 2.0"></div><div><label>Heizöldichte (kg/l)</label><input id="mass_rho" type="number" step=".001" value=".84"></div></div><button class="secondary" onclick="massConvert()">In kg/h umrechnen</button><div class="result" id="mass_out">Ergebnis erscheint hier.</div> </article>
+<article class="card"><h2>Benötigte Öldüse ermitteln</h2><p class="sub">Kesselleistung → erforderliche Düsengröße und Vorschlag</p>
+<div class="fields"><div><label>Erforderliche Feuerungswärmeleistung (kW)</label><input id="d_kw" type="number" step=".1" placeholder="z. B. 25"></div><div><label>Angenommener Wirkungsgrad (%)</label><input id="d_eff" type="number" value="90"></div><div><label>Pumpendruck (bar)</label><input id="d_bar" type="number" value="10" step=".1"></div><div><label>Bezugsdruck (bar)</label><input id="d_ref" type="number" value="7"></div><div><label>Ölheizwert (kWh/l)</label><input id="d_h" type="number" value="11.9" step=".1"></div>
+<div><label>Sprühwinkel</label><select id="d_angle"><option>30°</option><option>45°</option><option selected>60°</option><option>80°</option></select></div>
+<div><label>Sprühbild</label><select id="d_pattern"><option value="Hohlkegel">Hohlkegel</option><option value="Vollkegel">Vollkegel</option><option value="Halbvollkegel">Halbvollkegel</option></select></div></div>
+<button class="primary" onclick="sizeNozzle()">Düse berechnen</button><div class="result" id="d_out">Ergebnis erscheint hier.</div>
+<div class="note">Vorschlag wird auf gängige Düsengrößen gerundet. Endauswahl nur nach Herstellerfreigabe für Brenner, Düsenstock, Sprühwinkel und Voll-/Hohlkegel. Inbetriebnahme mit Abgasmessgerät und Herstellervorgaben.</div></article>
+<article class="card full"><h2>Düsen-Orientierungstabelle</h2><p class="sub">Grobe Umrechnung der US-gal/h-Nennwerte bei 7 bar (Referenz, keine Herstellerfreigabe).</p>
+<div style="overflow:auto"><table><thead><tr><th>US gal/h</th><th>ca. l/h bei 7 bar</th><th>ca. kW Brennstoffleistung</th></tr></thead><tbody id="nozzleTable"></tbody></table></div>
+<div class="note">Danfoss, Delavan und Steinen bieten unterschiedliche Serien, Sprühwinkel und Sprühbilder. Die Toolbox enthält allgemeine Größen-/Sprühbild-Orientierung, aber keine vollständige, verifizierte Artikelnummern-Datenbank. Danfoss, Delavan und Steinen haben je nach Serie unterschiedliche Durchsatzkennlinien, Winkel und Sprühbilder. Artikelnummern nur aus aktuellen Herstellerkatalogen übernehmen.</div></article>
+</div></section>
+
+
+<section id="gas" class="section"><div class="grid">
+<article class="card"><h2>Gasverbrauch m³/h</h2><p class="sub">Leistung und Brennwert → Volumenstrom</p>
+<div class="fields"><div><label>Wärmeleistung / Brennstoffleistung (kW)</label><input id="g_kw" type="number" placeholder="z. B. 24"></div><div><label>Gas-Brennwert Hs (kWh/m³)</label><input id="g_hs" type="number" step=".01" value="11.2"></div><div><label>Wirkungsgrad (%)</label><input id="g_eff" type="number" value="95"></div></div>
+<button class="primary" onclick="gasRate()">Gasverbrauch berechnen</button><div class="result" id="g_out">Ergebnis erscheint hier.</div>
+<div class="note">Näherung mit eingegebenem Brennwert. Für Abrechnung und Geräte-Einstellung maßgeblich sind Gasbeschaffenheit, Zustandszahl, Brennwert und Herstellerangaben.</div></article>
+<article class="card"><h2>Gas-Brennerleistung</h2><p class="sub">Gasvolumenstrom → zugeführte und nutzbare Leistung</p>
+<div class="fields"><div><label>Gasverbrauch (m³/h)</label><input id="gb_q" type="number" placeholder="z. B. 2.4"></div><div><label>Brennwert Hs (kWh/m³)</label><input id="gb_hs" type="number" step=".01" value="11.2"></div><div><label>Wirkungsgrad (%)</label><input id="gb_eff" type="number" value="95"></div></div>
+<button class="primary" onclick="gasPower()">Leistung berechnen</button><div class="result" id="gb_out">Ergebnis erscheint hier.</div>
+<div class="note">Leistungswerte sind rechnerische Näherungen. Brennereinstellung und Verbrennung müssen messtechnisch durch qualifiziertes Fachpersonal geprüft werden.</div></article>
+<article class="card full"><h2>Gasdruck-Umrechnung</h2><div class="fields"><div><label>Druckwert</label><input id="gp_val" type="number" step=".01" placeholder="z. B. 20"></div><div><label>Einheit</label><select id="gp_unit"><option value="mbar">mbar</option><option value="bar">bar</option><option value="kpa">kPa</option><option value="pa">Pa</option></select></div></div>
+<button class="primary" onclick="gasPressure()">Umrechnen</button><div class="result" id="gp_out">Ergebnis erscheint hier.</div>
+<div class="note">Umrechnung ist rein mathematisch: 1 bar = 1.000 mbar = 100 kPa = 100.000 Pa. Druckmessung, Grenzwerte und Einstellarbeiten ausschließlich nach Geräte-/Netzbetreibervorgaben.</div></article>
+</div></section>
+
+<section id="mag" class="section"><div class="grid">
+<article class="card"><h2>MAG-Vordruck</h2><div class="fields"><div><label>Statische Höhe bis höchster Punkt (m)</label><input id="m_h" type="number" step=".1" placeholder="z. B. 8"></div><div><label>Sicherheitszuschlag (bar)</label><input id="m_s" type="number" value=".3" step=".1"></div></div><button class="primary" onclick="magPre()">Berechnen</button><div class="result" id="mp_out">Ergebnis erscheint hier.</div><div class="note">Orientierungsformel: Vordruck p₀ ≈ statische Höhe/10 + Zuschlag. Herstellerangaben, Mindestdruck am höchsten Punkt und Anlagenkonzept beachten.</div></article>
+<article class="card"><h2>MAG-Fülldruck / Anlagendruck</h2><div class="fields"><div><label>MAG-Vordruck (bar)</label><input id="mf_pre" type="number" step=".1" placeholder="z. B. 1.1"></div><div><label>Fülldruck kalt (bar)</label><input id="mf_fill" type="number" step=".1" placeholder="z. B. 1.4"></div></div><button class="primary" onclick="magFill()">Prüfen</button><div class="result" id="mf_out">Ergebnis erscheint hier.</div><div class="note">Als grobe Orientierung liegt der kalte Fülldruck häufig etwa 0,2–0,3 bar über dem Vordruck. Mindestbetriebsdruck und Herstellerangaben sind maßgeblich.</div></article>
+<article class="card full"><h2>MAG-Größenrechner – Heizung</h2><p class="sub">Ausdehnungsvolumen aus Anlageninhalt und Temperatur; daraus erforderliches Nennvolumen</p>
+<div class="fields"><div><label>Anlageninhalt gesamt (Liter)</label><input id="mg_v" type="number" placeholder="z. B. 250"></div><div><label>Medium</label><select id="mg_medium"><option value="water">Wasser</option><option value="glycol">Wasser/Glykol (Näherung)</option></select></div><div><label>Kalt-Fülltemperatur (°C)</label><input id="mg_t1" type="number" value="10"></div><div><label>Max. Betriebstemperatur (°C)</label><input id="mg_t2" type="number" value="80"></div><div><label>Vordruck p₀ (bar)</label><input id="mg_p0" type="number" step=".1" placeholder="z. B. 1.0"></div><div><label>Enddruck pₑ (bar)</label><input id="mg_pe" type="number" step=".1" placeholder="z. B. 2.5"></div><div><label>Reservevolumen (Liter)</label><input id="mg_res" type="number" value="3"></div><div><label>Auslegungszuschlag (%)</label><input id="mg_margin" type="number" value="10"></div></div>
+<button class="primary" onclick="magSize()">MAG dimensionieren</button><div class="result" id="mg_out">Ergebnis erscheint hier.</div>
+<div class="note">Vereinfachte Vorbemessung. Wasser-Ausdehnung wird aus Näherungsdichten berechnet; Glykol pauschal mit zusätzlichem Faktor. Gasraum-/Nutzungsgrad über Absolutdrücke. Endauslegung mit Hersteller-Tool/EN 12828, Sicherheitsventil, statischer Höhe, Mindestdruck, Membran-Temperatur und Anlagenkomponenten abgleichen. Bei Solar, Fernwärme oder Sonderanlagen gesondert auslegen.</div></article>
+<article class="card full"><h2>MAG-Schnellauswahl nach kW (nur Vororientierung)</h2><div class="fields"><div><label>Wärmeerzeugerleistung (kW)</label><input id="gs_kw" type="number" placeholder="z. B. 24"></div><div><label>Systemtyp</label><select id="gs_type"><option value="radiator">Heizkörperanlage</option><option value="floor">Fußbodenheizung</option><option value="mixed">Gemischte Anlage</option></select></div></div><button class="primary" onclick="magQuick()">Richtwert anzeigen</button><div class="result" id="gs_out">Ergebnis erscheint hier.</div><div class="note">kW allein reichen nicht zur MAG-Auslegung. Der Richtwert ist ausdrücklich kein dimensionierter Gefäßnachweis; Anlageninhalt, Temperaturbereich, statische Höhe und Druckgrenzen müssen bekannt sein.</div></article>
+</div></section>
+
+<section id="trinkwasser" class="section"><div class="grid">
+<article class="card full"><h2>Legionellenprüfung – Orientierungscheck Trinkwasser</h2><p class="sub">Eingaben zu Großanlage, Untersuchungspflicht und Fristenhinweis</p>
+<div class="fields"><div><label>Wohneinheiten im Gebäude</label><input id="l_units" type="number" min="0" placeholder="z. B. 8"></div><div><label>Speicher-/Trinkwassererwärmer-Inhalt (Liter)</label><input id="l_store" type="number" min="0" placeholder="z. B. 500"></div><div><label>Inhalt der Trinkwasserleitung bis Entnahmestelle (Liter)</label><input id="l_pipe" type="number" min="0" step=".1" placeholder="z. B. 4"></div><div><label>Trinkwasser wird gewerblich abgegeben?</label><select id="l_commercial"><option value="yes">Ja (z. B. Vermietung)</option><option value="no">Nein / ausschließlich selbst genutzt</option></select></div><div><label>Duschen / aerosolbildende Entnahmestellen?</label><select id="l_shower"><option value="yes">Ja</option><option value="no">Nein</option></select></div><div><label>Öffentliche Einrichtung?</label><select id="l_public"><option value="no">Nein</option><option value="yes">Ja</option></select></div><div><label>Datum der letzten Untersuchung (optional)</label><input id="l_last" type="date"></div><div><label>Datum der Inbetriebnahme (optional)</label><input id="l_start" type="date"></div></div>
+<button class="primary" onclick="legionella()">Prüfung auswerten</button><div class="result" id="l_out">Ergebnis erscheint hier.</div>
+<div class="note"><b>Wichtig:</b> Für die typische Untersuchungspflicht nach TrinkwV sind u. a. eine Großanlage zur Trinkwassererwärmung, gewerbliche oder öffentliche Abgabe und Duschen/Aerosolbildung relevant. Großanlage: Speicher-/Durchfluss-Trinkwassererwärmer über 400 l ODER mindestens eine Rohrleitung mit mehr als 3 l zwischen Abgang Trinkwassererwärmer und Entnahmestelle; Zirkulationsleitungen werden bei der 3-l-Betrachtung nicht mitgerechnet. Die reine Zahl der Wohneinheiten entscheidet nicht allein. Rechtliche Einordnung im Einzelfall durch Betreiber/Fachkundige/Gesundheitsamt prüfen.</div>
+</article>
+<article class="card"><h2>Fristenhinweis</h2><div class="result" id="l_deadline">Nach der Auswertung wird ein Fristenhinweis angezeigt.</div><div class="note">Typische Fristen: gewerblich, aber nicht öffentlich betriebene Anlagen grundsätzlich mindestens alle 3 Jahre; öffentliche Anlagen grundsätzlich jährlich. Für bestimmte Bestandsanlagen gelten Übergangs-/Sonderregelungen. Datum und Frist hier sind nur Erinnerungshilfe, keine behördliche Feststellung.</div></article>
+<article class="card"><h2>Was ist bei positivem Befund zu tun?</h2><p>Bei Erreichen des technischen Maßnahmenwertes (Legionella spec. 100 KBE/100 ml) greifen Pflichten nach TrinkwV, u. a. Anzeige-/Informations- und Risikoabschätzungspflichten. Nicht eigenmächtig nur thermisch desinfizieren: Ursachenanalyse und Maßnahmen mit qualifizierten Stellen abstimmen.</p></article>
+</div></section>
+
+<section id="info" class="section"><div class="grid">
+<article class="card full"><h2>Hinweise, Grenzen und sichere Anwendung</h2>
+<ul><li>Alle Ergebnisse sind technische Orientierungs- und Vorbemessungswerte, keine rechtsverbindliche Planung, Abnahme oder Inbetriebnahmefreigabe.</li><li>Hydraulische Berechnungen setzen Wasser bzw. die angegebenen Näherungen voraus. Rohrreibungsverluste, Formstücke, Armaturen und reale Stoffwerte sind nicht vollständig enthalten.</li><li>Ölbrenner: Düsengröße, Druck, Sprühwinkel und Sprühbild ausschließlich passend zum Brenner und nach Herstellerunterlagen auswählen. Änderungen nur durch qualifiziertes Fachpersonal; anschließend Abgasmessung.</li><li>MAG: Endauslegung nach geltenden technischen Regeln, Herstellerunterlagen und Sicherheitsventil-/Druckstufen. Gefäß nur drucklos auf der Wasserseite prüfen/befüllen.</li><li>Legionellen: Die Anwendung bildet ausgewählte Kriterien vereinfacht ab. Maßgeblich ist die aktuelle Trinkwasserverordnung (TrinkwV), insbesondere die Begriffsbestimmung Großanlage und die Untersuchungspflichten. Gesundheitsamt und akkreditierte Untersuchungsstelle einbeziehen.</li></ul>
+<h3>Datenschutz / Offline</h3><p>Die Berechnungen laufen lokal im Browser. Es werden keine Eingaben übertragen oder gespeichert.</p>
+<h3>Android / PWA</h3><p>Diese Datei ist als mobile Web-App gestaltet und offline nutzbar, sobald sie lokal geöffnet wurde. Eine echte installierbare PWA benötigt aus Sicherheitsgründen zusätzlich eine HTTPS-Adresse sowie Manifest und Service Worker. Eine einzelne heruntergeladene HTML-Datei kann sich nicht selbst als vollständige PWA registrieren.</p>
+</article></div></section>
+<footer>SHK Toolbox Profi V2 · Stand: Dezember 2026 · Rechenmodelle und Hinweise vor Einsatz fachlich prüfen.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id), num=id=>Number($(id).value);
+function val(id){return $(id).value.trim()!==''&&Number.isFinite(num(id))}
+function out(id,s,cls=''){ $(id).className='result '+cls; $(id).innerHTML=s; }
+function need(ids){return ids.every(val)&&ids.every(x=>num(x)>0)}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));}));
+function volFlow(){if(!need(['v_kw','v_dt']))return out('v_out','Bitte Leistung und Spreizung größer 0 eingeben.','warning');let q=num('v_kw')/(1.163*num('v_dt'));out('v_out',`Volumenstrom: <b>${q.toFixed(3)} m³/h</b> · ${(q*1000).toFixed(0)} l/h`);}
+function pipeVol(){if(!need(['r_d','r_l']))return out('r_out','Bitte Durchmesser und Länge größer 0 eingeben.','warning');let v=Math.PI*Math.pow(num('r_d')/2000,2)*num('r_l')*1000;out('r_out',`Rohrinhalt: <b>${v.toFixed(2)} Liter</b>`);}
+function velocity(){if(!need(['f_q','f_d']))return out('f_out','Bitte Volumenstrom und Durchmesser größer 0 eingeben.','warning');let q=num('f_q')/60000,a=Math.PI*Math.pow(num('f_d')/2000,2),v=q/a;out('f_out',`Fließgeschwindigkeit: <b>${v.toFixed(2)} m/s</b>` ,v>1.5?'warning':'');}
+function rate(gph,bar,ref){return gph*3.785411784*Math.sqrt(bar/ref);}
+function nozzlePower(){if(!need(['n_gph','n_bar','n_ref'])||num('n_eff')<=0)return out('n_out','Bitte gültige Werte eingeben.','warning');let l=rate(num('n_gph'),num('n_bar'),num('n_ref')),kw=l*11.9;out('n_out',`Öldurchsatz: <b>${l.toFixed(2)} l/h</b><br>Feuerungswärmeleistung: <b>${kw.toFixed(1)} kW</b><br>Nutzwärme grob (${num('n_eff')} %): <b>${(kw*num('n_eff')/100).toFixed(1)} kW</b>`);}
+function oilRate(){if(!need(['o_gph','o_bar','o_ref']))return out('o_out','Bitte alle Werte größer 0 eingeben.','warning');out('o_out',`Öldurchsatz: <b>${rate(num('o_gph'),num('o_bar'),num('o_ref')).toFixed(2)} l/h</b>`);}
+const standard=[.30,.35,.40,.45,.50,.55,.60,.65,.75,.85,1.00,1.10,1.20,1.25,1.35,1.50,1.65,1.75,2.00,2.25,2.50,3.00];
+function sizeNozzle(){if(!need(['d_kw','d_bar','d_ref','d_h'])||num('d_eff')<=0)return out('d_out','Bitte gültige Werte eingeben.','warning');let target=num('d_kw')/(num('d_h')),gph=target/(3.785411784*Math.sqrt(num('d_bar')/num('d_ref'))),pick=standard.reduce((a,b)=>Math.abs(b-gph)<Math.abs(a-gph)?b:a);let actual=rate(pick,num('d_bar'),num('d_ref'));out('d_out',`Benötigter Durchsatz: <b>${target.toFixed(2)} l/h</b><br>Rechnerische Düse: <b>${gph.toFixed(3)} US gal/h</b><br>Gängiger Größen-Vorschlag: <b>${pick.toFixed(2)} US gal/h</b><br>Geschätzte Brennstoffleistung: ${(actual*num('d_h')).toFixed(1)} kW · Nutzwärme grob: ${(actual*num('d_h')*num('d_eff')/100).toFixed(1)} kW<br>Auswahlparameter: ${$('d_angle').value} · ${$('d_pattern').value}`,'warning');}
+function magPre(){if(!val('m_h')||num('m_h')<0||!val('m_s')||num('m_s')<0)return out('mp_out','Bitte Höhe und Zuschlag eingeben.','warning');let p=num('m_h')/10+num('m_s');out('mp_out',`Empfohlener Vordruck (Orientierung): <b>${p.toFixed(2)} bar</b>`);}
+function magFill(){if(!need(['mf_pre','mf_fill']))return out('mf_out','Bitte Vordruck und Fülldruck größer 0 eingeben.','warning');let d=num('mf_fill')-num('mf_pre');out('mf_out',`Differenz: <b>${d.toFixed(2)} bar</b><br>${d>=.2&&d<=.3?'Plausibler Orientierungsbereich (0,2–0,3 bar).':'Bitte Differenz und Hersteller-/Anlagenvorgaben prüfen.'}`,d>=.2&&d<=.3?'ok':'warning');}
+function waterDensity(t){ // approximate kg/L, valid for typical heating temperatures
+return 1-((t+288.9414)/(508929.2*(t+68.12963)))*Math.pow(t-3.9863,2);
+}
+function magSize(){if(!need(['mg_v','mg_t1','mg_t2','mg_p0','mg_pe'])||num('mg_t2')<=num('mg_t1')||num('mg_pe')<=num('mg_p0'))return out('mg_out','Bitte gültige Werte eingeben; Enddruck muss über Vordruck und Temperatur über Kaltwert liegen.','warning');let v=num('mg_v'),t1=num('mg_t1'),t2=num('mg_t2'),p0=num('mg_p0'),pe=num('mg_pe'),res=val('mg_res')?num('mg_res'):0,margin=val('mg_margin')?num('mg_margin'):0;let expansion=waterDensity(t1)/waterDensity(t2)-1;if($('mg_medium').value==='glycol')expansion*=1.12;let ve=v*expansion,needVol=(ve+res)*(pe+1)/(pe-p0);needVol*=1+margin/100;let sizes=[8,12,18,24,25,35,50,60,80,100,120,140,160,200,250,300,400,500];let next=sizes.find(x=>x>=needVol)||Math.ceil(needVol/10)*10;out('mg_out',`Thermisches Ausdehnungsvolumen: <b>${ve.toFixed(2)} l</b><br>Erforderliches MAG-Nennvolumen inkl. Reserve/Zuschlag: <b>${needVol.toFixed(1)} l</b><br>Vorschlag nächstgrößer: <b>${next} l</b><br><small>Rechenannahme: Nutzungsgrad mit Absolutdrücken; Hersteller-Auslegung und Sicherheitsventil prüfen.</small>`,'warning');}
+function magQuick(){if(!val('gs_kw')||num('gs_kw')<=0)return out('gs_out','Bitte Leistung größer 0 eingeben.','warning');let k=num('gs_kw'),factor=$('gs_type').value==='floor'?1.5:$('gs_type').value==='mixed'?2:1.2;let hint=Math.max(8,Math.ceil(k*factor/5)*5);out('gs_out',`Nur grober Erfahrungs-Richtwert: <b>${hint} l</b> MAG-Nennvolumen. Das ist keine Auslegung nach Anlageninhalt und darf nicht zur Bestellung/Freigabe verwendet werden.`,'warning');}
+function legionella(){let units=num('l_units')||0,store=num('l_store')||0,pipe=num('l_pipe')||0,large=store>400||pipe>3,commercial=$('l_commercial').value==='yes',public=$('l_public').value==='yes',shower=$('l_shower').value==='yes';let obligation=large&&(commercial||public)&&shower;let status=large?'Großanlage': 'Keine Großanlage nach den eingegebenen Schwellenwerten';let result=`<b>${status}</b><br>`;if(obligation)result+=`<b>Untersuchung erforderlich</b> – Großanlage + Abgabe im Rahmen einer gewerblichen/öffentlichen Tätigkeit + Duschen/Aerosolbildung sind angegeben.`;else if(!large)result+=`<b>Keine Untersuchung erforderlich</b> nach dieser vereinfachten Großanlagenprüfung – Schwellenwert nicht erreicht.`;else result+=`<b>Keine Untersuchung erforderlich</b> nach den eingegebenen Kriterien – mindestens ein weiteres Pflichtkriterium fehlt. Sonderfälle/öffentliche Anlagen separat prüfen.`;result+=`<br>Wohneinheiten: ${units} (allein nicht entscheidend).`;out('l_out',result,obligation?'warning':'ok');let period=public?1:3;let msg='';if(obligation){if($('l_last').value){let d=new Date($('l_last').value+'T12:00:00');d.setFullYear(d.getFullYear()+period);msg=`Nächste turnusmäßige Untersuchung als Erinnerung: bis ${d.toLocaleDateString('de-DE')} (Richtwert ${period} Jahr(e) nach letztem Datum).`; }else if($('l_start').value){let d=new Date($('l_start').value+'T12:00:00');d.setMonth(d.getMonth()+12);msg=`Erstuntersuchung/Frist anhand Inbetriebnahme und Rechtslage prüfen; Erinnerungsdatum nach 12 Monaten: ${d.toLocaleDateString('de-DE')}.`; }else msg=`Fristenhinweis: typischerweise mindestens alle ${period} Jahr(e); Beginn/konkrete Fälligkeit anhand Inbetriebnahme, letzter Untersuchung und aktueller TrinkwV ermitteln.`;}else msg='Keine turnusmäßige Frist aus diesem vereinfachten Check abgeleitet. Betreiberpflichten und Sonderfälle prüfen.';out('l_deadline',msg,obligation?'warning':'');}
+
+function radiatorPower(){if(!need(['hk_nom','hk_nv','hk_nr','hk_iv','hk_ir','hk_n'])||num('hk_n')<=0||!val('hk_nrroom')||!val('hk_room'))return out('hk_out','Bitte alle Temperatur- und Leistungswerte eingeben.','warning');let dN=((num('hk_nv')+num('hk_nr'))/2)-num('hk_nrroom'),dI=((num('hk_iv')+num('hk_ir'))/2)-num('hk_room');if(dN<=0||dI<=0)return out('hk_out','Mittlere Übertemperaturen müssen größer 0 sein.','warning');let p=num('hk_nom')*Math.pow(dI/dN,num('hk_n'));out('hk_out',`Heizkörperleistung unter Ist-Bedingungen: <b>${p.toFixed(0)} W</b> (${(p/1000).toFixed(2)} kW)<br>Leistungsfaktor: ${(p/num('hk_nom')*100).toFixed(1)} %`);}
+function tempCalc(){if(!need(['tr_kw','tr_q','tr_v']))return out('tr_out','Bitte Leistung, Volumenstrom und Vorlauf eingeben.','warning');let dt=num('tr_kw')/(1.163*num('tr_q')),ret=num('tr_v')-dt;out('tr_out',`Temperaturspreizung: <b>${dt.toFixed(1)} K</b><br>Berechneter Rücklauf: <b>${ret.toFixed(1)} °C</b>${val('tr_r')?`<br>Mit eingegebenem Rücklauf ergibt sich ΔT ${(num('tr_v')-num('tr_r')).toFixed(1)} K.`:''}`);}
+function kvCalc(){if(!need(['kv_q','kv_dp','kv_sg']))return out('kv_out','Bitte Volumenstrom, Druckverlust und Dichtefaktor größer 0 eingeben.','warning');let dp=num('kv_dp')/100,kv=num('kv_q')*Math.sqrt(num('kv_sg')/dp);let auth=val('kv_auth')?num('kv_auth'):null;out('kv_out',`Erforderlicher Kv-Wert: <b>${kv.toFixed(3)} m³/h</b>${auth!==null?`<br>Ventilautorität eingegeben: ${auth.toFixed(2)} (separat anhand Gesamtdruckverlust bewerten)`:''}<br>Kvs-Auswahl: nächstgrößerer verfügbarer Herstellerwert.`);}
+function systemVolume(){let ids=['sys_pipe','sys_count','sys_each','sys_tank','sys_other'];if(!ids.every(val)||ids.some(x=>num(x)<0))return out('sys_out','Bitte gültige Werte ab 0 eingeben.','warning');let r=num('sys_pipe')+num('sys_count')*num('sys_each')+num('sys_tank')+num('sys_other');out('sys_out',`Geschätzter Anlageninhalt: <b>${r.toFixed(1)} Liter</b><br>Heizkörperanteil: ${(num('sys_count')*num('sys_each')).toFixed(1)} l`);}
+function massConvert(){if(!need(['mass_l','mass_rho']))return out('mass_out','Bitte l/h und Dichte größer 0 eingeben.','warning');out('mass_out',`Massenstrom: <b>${(num('mass_l')*num('mass_rho')).toFixed(2)} kg/h</b>`);}
+function gasRate(){if(!need(['g_kw','g_hs'])||num('g_eff')<=0)return out('g_out','Bitte Leistung, Brennwert und Wirkungsgrad eingeben.','warning');let q=num('g_kw')/(num('g_hs')*num('g_eff')/100);out('g_out',`Erforderlicher Gasverbrauch: <b>${q.toFixed(3)} m³/h</b>`);}
+function gasPower(){if(!need(['gb_q','gb_hs'])||num('gb_eff')<=0)return out('gb_out','Bitte gültige Werte eingeben.','warning');let input=num('gb_q')*num('gb_hs');out('gb_out',`Zugeführte Leistung: <b>${input.toFixed(2)} kW</b><br>Nutzbare Leistung rechnerisch: <b>${(input*num('gb_eff')/100).toFixed(2)} kW</b>`);}
+function gasPressure(){if(!val('gp_val'))return out('gp_out','Bitte Druckwert eingeben.','warning');let v=num('gp_val'),factor={mbar:1,bar:1000,kpa:10,pa:.01}[$('gp_unit').value],m=v*factor;out('gp_out',`<b>${m.toFixed(3)} mbar</b> · ${(m/1000).toFixed(6)} bar · ${(m/10).toFixed(3)} kPa · ${(m*100).toFixed(1)} Pa`);}
+
+(function fill(){let body=$('nozzleTable');standard.forEach(g=>{let l=g*3.785411784,kw=l*11.9;let tr=document.createElement('tr');tr.innerHTML=`<td>${g.toFixed(2)}</td><td>${l.toFixed(2)}</td><td>${kw.toFixed(1)}</td>`;body.appendChild(tr);});})();
+</script>
+</body></html>
