@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>SHK Toolbox Profi</title>
+<meta name="description" content="SHK Toolbox Profi – Rechner für Heizung, Sanitär und Klima: Volumenstrom, Rohrinhalt, Heizkörperleistung, MAG-Auslegung, Öl- und Gasfeuerung, Legionellenprüfung.">
+<meta name="theme-color" content="#0d6efd">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SHK Toolbox">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230d6efd'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle' fill='white'%3E%F0%9F%94%A7%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230d6efd'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle' fill='white'%3E%F0%9F%94%A7%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f3f5f8;
+  --card-bg:#ffffff;
+  --text:#16202b;
+  --muted:#6b7686;
+  --accent:#0d6efd;
+  --accent-dark:#0a58ca;
+  --border:#dde3ea;
+  --ok-bg:#e6f6ec; --ok-text:#0f7b3d;
+  --warn-bg:#fff4e0; --warn-text:#9a5b00;
+  --alert-bg:#fdeaea; --alert-text:#b0231c;
+  --input-bg:#ffffff;
+  --result-bg:rgba(13,110,253,0.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f172a;
+    --card-bg:#17233b;
+    --text:#e6edf5;
+    --muted:#92a0b3;
+    --accent:#3b82f6;
+    --accent-dark:#60a5fa;
+    --border:#28384f;
+    --ok-bg:#113124; --ok-text:#4ade80;
+    --warn-bg:#3a2a0d; --warn-text:#fbbf24;
+    --alert-bg:#3a1414; --alert-text:#f87171;
+    --input-bg:#0f1b2e;
+    --result-bg:rgba(59,130,246,0.12);
+  }
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding-bottom:40px;
+  -webkit-text-size-adjust:100%;
+}
+header.app-header{
+  padding:16px 16px 10px;
+  background:linear-gradient(135deg,var(--accent-dark),var(--accent));
+  color:#fff;
+}
+header.app-header h1{
+  margin:0;
+  font-size:1.3rem;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+header.app-header p{
+  margin:4px 0 0;
+  font-size:0.82rem;
+  opacity:0.9;
+}
+nav.tabs{
+  display:flex;
+  overflow-x:auto;
+  gap:6px;
+  padding:10px 12px;
+  background:var(--card-bg);
+  position:sticky;
+  top:0;
+  z-index:20;
+  border-bottom:1px solid var(--border);
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+nav.tabs::-webkit-scrollbar{display:none;}
+.tab{
+  flex:0 0 auto;
+  padding:9px 15px;
+  border-radius:20px;
+  border:1px solid var(--border);
+  background:transparent;
+  color:var(--text);
+  font-size:0.88rem;
+  font-weight:600;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.tab.active{
+  background:var(--accent);
+  color:#fff;
+  border-color:var(--accent);
+}
+main{
+  max-width:760px;
+  margin:0 auto;
+  padding:14px 12px 10px;
+}
+.panel{display:none;}
+.panel.active{display:block;}
+.panel > h2{
+  font-size:1.05rem;
+  margin:6px 2px 10px;
+  color:var(--accent-dark);
+}
+.card{
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:16px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.04);
+}
+.card h3{
+  margin:0 0 4px;
+  font-size:1rem;
+}
+.card .sub{
+  font-size:0.8rem;
+  color:var(--muted);
+  margin:0 0 12px;
+}
+.row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.field{
+  flex:1 1 150px;
+  margin-bottom:10px;
+  min-width:0;
+}
+.field.small{flex:1 1 110px;}
+label{
+  display:block;
+  font-size:0.78rem;
+  color:var(--muted);
+  margin-bottom:4px;
+  font-weight:600;
+}
+input[type="number"], input[type="text"], select{
+  width:100%;
+  padding:10px 11px;
+  font-size:16px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--input-bg);
+  color:var(--text);
+  -webkit-appearance:none;
+  appearance:none;
+}
+select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%2392a0b3' d='M5 7l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+  padding-right:30px;
+}
+input:focus, select:focus{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(13,110,253,0.15);
+}
+.result{
+  margin-top:10px;
+  padding:11px 13px;
+  background:var(--result-bg);
+  border-left:4px solid var(--accent);
+  border-radius:8px;
+  font-size:0.92rem;
+  line-height:1.5;
+}
+.result-big{
+  display:inline-block;
+  margin-top:4px;
+  font-size:1.1rem;
+  font-weight:700;
+  color:var(--accent-dark);
+}
+.hint{
+  font-size:0.78rem;
+  color:var(--muted);
+  margin-top:8px;
+  line-height:1.45;
+  border-left:3px solid var(--border);
+  padding-left:9px;
+}
+.muted{color:var(--muted);}
+.badge{
+  display:inline-block;
+  padding:5px 12px;
+  border-radius:20px;
+  font-size:0.85rem;
+  font-weight:700;
+  margin:2px 5px 2px 0;
+}
+.badge-ok{background:var(--ok-bg); color:var(--ok-text);}
+.badge-warn{background:var(--warn-bg); color:var(--warn-text);}
+.badge-alert{background:var(--alert-bg); color:var(--alert-text);}
+.badge-muted{background:var(--border); color:var(--muted); font-weight:600;}
+.rowline{
+  align-items:flex-end;
+  position:relative;
+  padding-right:36px;
+}
+.result-mini{
+  font-size:0.85rem;
+  padding:10px 0 8px;
+  color:var(--muted);
+  min-width:70px;
+}
+.btn-remove{
+  position:absolute;
+  right:0;
+  bottom:10px;
+  background:var(--alert-bg);
+  color:var(--alert-text);
+  border:none;
+  border-radius:50%;
+  width:30px;
+  height:30px;
+  font-size:15px;
+  cursor:pointer;
+}
+.btn-add{
+  background:transparent;
+  color:var(--accent);
+  border:1.5px dashed var(--accent);
+  border-radius:9px;
+  padding:9px 14px;
+  font-size:0.85rem;
+  font-weight:600;
+  cursor:pointer;
+  width:100%;
+  margin-top:4px;
+}
+.btn-transfer{
+  background:var(--accent-dark);
+  color:#fff;
+  border:none;
+  padding:10px 16px;
+  border-radius:9px;
+  font-size:0.85rem;
+  font-weight:600;
+  cursor:pointer;
+  margin-top:10px;
+}
+.btn-use{
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  border-radius:7px;
+  padding:6px 11px;
+  font-size:0.78rem;
+  cursor:pointer;
+}
+.table-scroll{
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  border:1px solid var(--border);
+  border-radius:9px;
+}
+table.db-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:0.82rem;
+  min-width:420px;
+}
+table.db-table th, table.db-table td{
+  padding:7px 9px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+  white-space:nowrap;
+}
+table.db-table thead th{
+  background:var(--bg);
+  position:sticky;
+  top:0;
+}
+footer.app-footer{
+  max-width:760px;
+  margin:10px auto 0;
+  padding:14px 18px 30px;
+  font-size:0.76rem;
+  color:var(--muted);
+  line-height:1.5;
+}
+hr.sep{border:none; border-top:1px solid var(--border); margin:14px 0;}
+@media (min-width:600px){
+  .field.small{flex:1 1 140px;}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <h1>🔧 SHK Toolbox Profi</h1>
+  <p>Rechner für Heizung, Sanitär &amp; Klima – alle Berechnungen lokal auf diesem Gerät, ohne Internetverbindung.</p>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button type="button" class="tab" data-tab="rohrnetz">Rohrnetz</button>
+  <button type="button" class="tab" data-tab="heizkoerper">Heizkörper</button>
+  <button type="button" class="tab" data-tab="mag">MAG</button>
+  <button type="button" class="tab" data-tab="oel">Öl-Brenner</button>
+  <button type="button" class="tab" data-tab="gas">Gas</button>
+  <button type="button" class="tab" data-tab="trinkwasser">Trinkwasser</button>
+</nav>
+
+<main>
+
+<!-- ================= TAB 1: ROHRNETZ ================= -->
+<section class="panel" id="rohrnetz">
+  <h2>Rohrnetz &amp; Durchfluss</h2>
+
+  <div class="card">
+    <h3>Volumenstromrechner</h3>
+    <p class="sub">Volumenstrom aus Heizleistung und Temperaturspreizung</p>
+    <div class="row">
+      <div class="field">
+        <label for="vs_q">Heizleistung (kW)</label>
+        <input type="number" inputmode="decimal" step="any" id="vs_q" placeholder="z. B. 18">
+      </div>
+      <div class="field">
+        <label for="vs_dt">Spreizung ΔT (K)</label>
+        <input type="number" inputmode="decimal" step="any" id="vs_dt" value="15">
+      </div>
+    </div>
+    <div class="result" id="vs_out">–</div>
+    <div class="hint">Formel: V̇ [m³/h] = Q [kW] / (1,163 × ΔT). Gilt für Wasser; übliche Spreizungen 10–20 K. Richtwert, keine verbindliche Anlagenberechnung.</div>
+  </div>
+
+  <div class="card">
+    <h3>Rohrinhalt</h3>
+    <p class="sub">Wasserinhalt eines Rohrabschnitts</p>
+    <div class="field">
+      <label for="ri_sel">Standardrohr wählen (optional)</label>
+      <select id="ri_sel"></select>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="ri_d">Innendurchmesser di (mm)</label>
+        <input type="number" inputmode="decimal" step="any" id="ri_d" placeholder="z. B. 16">
+      </div>
+      <div class="field">
+        <label for="ri_l">Rohrlänge (m)</label>
+        <input type="number" inputmode="decimal" step="any" id="ri_l" placeholder="z. B. 12">
+      </div>
+    </div>
+    <div class="result" id="ri_out">–</div>
+    <div class="hint">Formel: V [l] = π × di² × L / 4000 (di in mm, L in m). Innendurchmesser sind Richtwerte je Hersteller/Wandstärke – im Zweifel Herstellerangabe prüfen.</div>
+  </div>
+
+  <div class="card">
+    <h3>Fließgeschwindigkeit</h3>
+    <p class="sub">Geschwindigkeit des Mediums im Rohr</p>
+    <div class="field">
+      <label for="fg_sel">Standardrohr wählen (optional)</label>
+      <select id="fg_sel"></select>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="fg_v">Volumenstrom (l/h)</label>
+        <input type="number" inputmode="decimal" step="any" id="fg_v" placeholder="z. B. 1000">
+      </div>
+      <div class="field">
+        <label for="fg_d">Innendurchmesser di (mm)</label>
+        <input type="number" inputmode="decimal" step="any" id="fg_d" placeholder="z. B. 16">
+      </div>
+    </div>
+    <div class="result" id="fg_out">–</div>
+    <div class="hint">Empfohlener Richtwert in Heizungsanlagen meist 0,3–1,0 m/s (Verteiler/Steigstrang bis 1,5 m/s), zur Vermeidung von Strömungsgeräuschen und Erosion.</div>
+  </div>
+
+  <div class="card">
+    <h3>Anlageninhalt aus Rohrnetz und Heizkörpern</h3>
+    <p class="sub">Gesamtwasserinhalt für die MAG-Auslegung ermitteln</p>
+    <div id="arn_rows"></div>
+    <button type="button" class="btn-add" onclick="addRohrRow('','')">+ Rohrabschnitt hinzufügen</button>
+    <hr class="sep">
+    <div class="row">
+      <div class="field">
+        <label for="arn_hk">Heizkörperinhalt gesamt (l)</label>
+        <input type="number" inputmode="decimal" step="any" id="arn_hk" placeholder="z. B. 25">
+      </div>
+      <div class="field">
+        <label for="arn_kessel">Kessel / Pufferspeicher / Sonstiges (l)</label>
+        <input type="number" inputmode="decimal" step="any" id="arn_kessel" placeholder="z. B. 15">
+      </div>
+    </div>
+    <div class="result" id="arn_out">–</div>
+    <button type="button" class="btn-transfer" onclick="uebernahmeAnlageninhalt()">In MAG-Auslegung übernehmen →</button>
+    <div class="hint">Richtwerte Heizkörperinhalt: Plattenheizkörper ca. 1,0–1,5 l je kW Normleistung, Gussradiatoren/Röhrenheizkörper deutlich mehr (ca. 6–10 l je kW). Genaue Werte siehe Hersteller-Datenblatt.</div>
+  </div>
+
+  <div class="card">
+    <h3>Überschlägige Heizungsvolumen-Berechnung</h3>
+    <p class="sub">Schnelle Schätzung des Anlageninhalts direkt aus der Kesselleistung – als Alternative oder Plausibilitätscheck zur detaillierten Rohrnetz-Summe oben</p>
+    <div class="row">
+      <div class="field">
+        <label for="uv_q">Gesamtheizleistung (kW)</label>
+        <input type="number" inputmode="decimal" step="any" id="uv_q" placeholder="z. B. 24">
+      </div>
+      <div class="field">
+        <label for="uv_typ">Anlagenart</label>
+        <select id="uv_typ">
+          <option value="20">Altbau, Guss-/Röhrenheizkörper, hohe Temp. (≈20 l/kW)</option>
+          <option value="15" selected>Bestandsbau, Plattenheizkörper (≈15 l/kW)</option>
+          <option value="12">Neubau/saniert, Niedertemperatur (≈12 l/kW)</option>
+          <option value="25">Fußboden-/Flächenheizung (≈25 l/kW)</option>
+          <option value="custom">Eigener Faktor</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field small">
+        <label for="uv_faktor">Spezifisches Volumen (l/kW)</label>
+        <input type="number" inputmode="decimal" step="any" id="uv_faktor" value="15">
+      </div>
+      <div class="field">
+        <label for="uv_puffer">Zzgl. Pufferspeicher (l, optional)</label>
+        <input type="number" inputmode="decimal" step="any" id="uv_puffer" placeholder="z. B. 0">
+      </div>
+    </div>
+    <div class="result" id="uv_out">–</div>
+    <button type="button" class="btn-transfer" onclick="uebernahmeUeberschlag()">In MAG-Auslegung übernehmen →</button>
+    <div class="hint">Nur eine grobe Schätzung zur ersten Orientierung. Für eine belastbare MAG-Auslegung die detaillierte Rohrnetz-Summe (oben) bzw. die tatsächlichen Anlagendaten verwenden. Die l/kW-Faktoren sind verbreitete SHK-Praxiswerte, keine Normwerte.</div>
+  </div>
+</section>
+
+<!-- ================= TAB 2: HEIZKÖRPER ================= -->
+<section class="panel" id="heizkoerper">
+  <h2>Heizkörper</h2>
+
+  <div class="card">
+    <h3>Heizkörperleistungsrechner</h3>
+    <p class="sub">Leistung bei abweichender Systemtemperatur (Normleistung 75/65/20 nach EN 442)</p>
+    <div class="row">
+      <div class="field">
+        <label for="hk_qn">Normleistung (W, bei 75/65/20)</label>
+        <input type="number" inputmode="decimal" step="any" id="hk_qn" placeholder="z. B. 1200">
+      </div>
+      <div class="field">
+        <label for="hk_n">Heizkörper-Exponent n</label>
+        <input type="number" inputmode="decimal" step="any" id="hk_n" value="1.3">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field small">
+        <label for="hk_vl">Vorlauf (°C)</label>
+        <input type="number" inputmode="decimal" step="any" id="hk_vl" value="70">
+      </div>
+      <div class="field small">
+        <label for="hk_rl">Rücklauf (°C)</label>
+        <input type="number" inputmode="decimal" step="any" id="hk_rl" value="55">
+      </div>
+      <div class="field small">
+        <label for="hk_traum">Raumtemp. (°C)</label>
+        <input type="number" inputmode="decimal" step="any" id="hk_traum" value="20">
+      </div>
+    </div>
+    <div class="result" id="hk_out">–</div>
+    <hr class="sep">
+    <div class="field">
+      <label for="hk_qziel">Umgekehrt: benötigte Normleistung für Ziel-Leistung (W)</label>
+      <input type="number" inputmode="decimal" step="any" id="hk_qziel" placeholder="z. B. 900 (optional)">
+    </div>
+    <div class="result" id="hk_out2"></div>
+    <div class="hint">Formel: Q_aktuell = Q_Norm × ((ΔT_m)/50)^n, mit ΔT_m = (VL+RL)/2 − Raumtemp. Exponent n üblich 1.3 (Platten-/Röhrenheizkörper), Konvektoren/Gussradiatoren können abweichen – Herstellerangabe maßgeblich.</div>
+  </div>
+
+  <div class="card">
+    <h3>Vorlauf-/Rücklauf-Temperaturberechnung</h3>
+    <p class="sub">Rücklauftemperatur aus Leistung und Volumenstrom</p>
+    <div class="row">
+      <div class="field">
+        <label for="vlrl_q">Leistung (kW)</label>
+        <input type="number" inputmode="decimal" step="any" id="vlrl_q" placeholder="z. B. 18">
+      </div>
+      <div class="field">
+        <label for="vlrl_v">Volumenstrom (l/h)</label>
+        <input type="number" inputmode="decimal" step="any" id="vlrl_v" placeholder="z. B. 1000">
+      </div>
+      <div class="field">
+        <label for="vlrl_vl">Vorlauftemperatur (°C)</label>
+        <input type="number" inputmode="decimal" step="any" id="vlrl_vl" placeholder="z. B. 70">
+      </div>
+    </div>
+    <div class="result" id="vlrl_out">–</div>
+    <div class="hint">Formel: ΔT = Q / (1,163 × V̇[m³/h]); Rücklauf = Vorlauf − ΔT.</div>
+  </div>
+
+  <div class="card">
+    <h3>Kv- und Kvs-Wert</h3>
+    <p class="sub">Ventilauslegung – Durchflusskennwert</p>
+    <div class="row">
+      <div class="field">
+        <label for="kv_v">Volumenstrom (m³/h)</label>
+        <input type="number" inputmode="decimal" step="any" id="kv_v" placeholder="z. B. 1.0">
+      </div>
+      <div class="field small">
+        <label for="kv_dp">Differenzdruck Δp</label>
+        <input type="number" inputmode="decimal" step="any" id="kv_dp" placeholder="z. B. 100">
+      </div>
+      <div class="field small">
+        <label for="kv_dpunit">Einheit</label>
+        <select id="kv_dpunit">
+          <option value="mbar">mbar</option>
+          <option value="kPa">kPa</option>
+          <option value="bar">bar</option>
+        </select>
+      </div>
+    </div>
+    <div class="result" id="kv_out">–</div>
+    <hr class="sep">
+    <div class="field">
+      <label for="kv_kvs">Vorhandener Kvs-Wert des Ventils (optional)</label>
+      <input type="number" inputmode="decimal" step="any" id="kv_kvs" placeholder="z. B. 2.5">
+    </div>
+    <div class="result" id="kv_out2"></div>
+    <div class="hint">Formel: Kv = V̇[m³/h] / √(Δp[bar]). Näherung für Wasser bei ca. 20 °C (ρ ≈ 1000 kg/m³).</div>
+  </div>
+
+  <div class="card">
+    <h3>Heizkörper-Exponent berechnen</h3>
+    <p class="sub">Exponent n aus zwei gemessenen Betriebspunkten ermitteln, statt pauschal 1,3 anzunehmen</p>
+    <p class="sub" style="margin-top:-4px;font-weight:700;color:var(--text);">Messpunkt 1</p>
+    <div class="row">
+      <div class="field small">
+        <label for="hn_vl1">Vorlauf (°C)</label>
+        <input type="number" inputmode="decimal" step="any" id="hn_vl1" placeholder="z. B. 70">
+      </div>
+      <div class="field small">
+        <label for="hn_rl1">Rücklauf (°C)</label>
+        <input type="number" inputmode="decimal" step="any" id="hn_rl1" placeholder="z. B. 55">
+      </div>
+      <div class="field small">
+        <label for="hn_tr1">Raumtemp. (°C)</label>
+        <input type="number" inputmode="decimal" step="any" id="hn_tr1" placeholder="z. B. 20">
+      </div>
+      <div class="field small">
+        <label for="hn_q1">Leistung (W)</label>
+        <input type="number" inputmode="decimal" step="any" id="hn_q1" placeholder="z. B. 1200">
+      </div>
+    </div>
+    <p class="sub" style="font-weight:700;color:var(--text);">Messpunkt 2</p>
+    <div class="row">
+      <div class="field small">
+        <label for="hn_vl2">Vorlauf (°C)</label>
+        <input type="number" inputmode="decimal" step="any" id="hn_vl2" placeholder="z. B. 45">
+      </div>
+      <div class="field small">
+        <label for="hn_rl2">Rücklauf (°C)</label>
+        <input type="number" inputmode="decimal" step="any" id="hn_rl2" placeholder="z. B. 35">
+      </div>
+      <div class="field small">
+        <label for="hn_tr2">Raumtemp. (°C)</label>
+        <input type="number" inputmode="decimal" step="any" id="hn_tr2" placeholder="z. B. 20">
+      </div>
+      <div class="field small">
+        <label for="hn_q2">Leistung (W)</label>
+        <input type="number" inputmode="decimal" step="any" id="hn_q2" placeholder="z. B. 480">
+      </div>
+    </div>
+    <div class="result" id="hn_out">–</div>
+    <button type="button" class="btn-transfer" onclick="uebernahmeExponent()">In Heizkörperleistungsrechner übernehmen →</button>
+    <div class="hint">Formel: n = ln(Q₁/Q₂) / ln(ΔT_m1/ΔT_m2). Beide Messpunkte sollten vom selben Heizkörper stammen (z. B. zwei Systemtemperaturen aus dem Herstellerkatalog). Übliche Werte: Plattenheizkörper n≈1,3, Rohr-/Röhrenradiatoren n≈1,25–1,35, Konvektoren n≈1,3–1,4.</div>
+  </div>
+</section>
+
+<!-- ================= TAB 3: MAG ================= -->
+<section class="panel" id="mag">
+  <h2>Membran-Ausdehnungsgefäß (MAG)</h2>
+
+  <div class="card">
+    <h3>MAG-Vordruck</h3>
+    <p class="sub">Mindest-Vordruck p0 nach statischer Höhe</p>
+    <div class="row">
+      <div class="field">
+        <label for="mv_h">Statische Höhe h<sub>st</sub> (m)</label>
+        <input type="number" inputmode="decimal" step="any" id="mv_h" placeholder="z. B. 8">
+      </div>
+      <div class="field">
+        <label for="mv_safety">Sicherheitszuschlag (bar)</label>
+        <select id="mv_safety">
+          <option value="0.2" selected>0,2 bar</option>
+          <option value="0.3">0,3 bar</option>
+          <option value="0.5">0,5 bar</option>
+        </select>
+      </div>
+    </div>
+    <div class="result" id="mv_out">–</div>
+    <button type="button" class="btn-transfer" onclick="uebernahmeVordruck()">In Fülldruck-Rechner übernehmen →</button>
+    <div class="hint">Faustformel: p0 = h<sub>st</sub>/10 + Sicherheitszuschlag. Stellt sicher, dass am höchsten Punkt kein Unterdruck entsteht. Richtwert – endgültige Auslegung nach DIN EN 12828 / Herstellerangabe.</div>
+  </div>
+
+  <div class="card">
+    <h3>MAG-Fülldruck</h3>
+    <p class="sub">Empfohlener kalter Betriebsdruck</p>
+    <div class="row">
+      <div class="field">
+        <label for="mf_p0">Vordruck p0 (bar)</label>
+        <input type="number" inputmode="decimal" step="any" id="mf_p0" placeholder="z. B. 1.0">
+      </div>
+      <div class="field">
+        <label for="mf_zu">Zuschlag (bar)</label>
+        <select id="mf_zu">
+          <option value="0.2">0,2 bar</option>
+          <option value="0.3" selected>0,3 bar</option>
+          <option value="0.5">0,5 bar</option>
+        </select>
+      </div>
+    </div>
+    <div class="result" id="mf_out">–</div>
+    <div class="hint">Faustformel: Fülldruck (kalt) = Vordruck p0 + Zuschlag, damit im Betrieb überall ausreichend Druck ansteht.</div>
+  </div>
+
+  <div class="card">
+    <h3>Vollständige MAG-Auslegung</h3>
+    <p class="sub">Nennvolumen nach Anlageninhalt, Temperatur und Ansprechdruck</p>
+    <div class="row">
+      <div class="field">
+        <label for="mag_va">Anlageninhalt V<sub>A</sub> (l)</label>
+        <input type="number" inputmode="decimal" step="any" id="mag_va" placeholder="z. B. 120">
+      </div>
+      <div class="field">
+        <label for="mag_t">Max. Vorlauftemperatur (°C)</label>
+        <input type="number" inputmode="decimal" step="any" id="mag_t" value="70">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="mag_h">Statische Höhe h<sub>st</sub> (m)</label>
+        <input type="number" inputmode="decimal" step="any" id="mag_h" placeholder="z. B. 8">
+      </div>
+      <div class="field small">
+        <label for="mag_safety">Zuschlag p0 (bar)</label>
+        <select id="mag_safety">
+          <option value="0.2" selected>0,2</option>
+          <option value="0.3">0,3</option>
+          <option value="0.5">0,5</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mag_psv">Ansprechdruck Sicherheitsventil (bar)</label>
+        <input type="number" inputmode="decimal" step="any" id="mag_psv" value="3.0">
+      </div>
+    </div>
+    <div class="result" id="mag_out">–</div>
+    <div class="hint">Formel (Faustformel nach DIN 4807-2 / EN 12828): V<sub>N</sub> = V<sub>e</sub> × (p<sub>SV</sub>+1) / (p<sub>SV</sub>−p0), mit V<sub>e</sub> = Anlageninhalt × Ausdehnungszahl (temperaturabhängig, Richttabelle). Ergebnis ist ein Anhaltswert – Herstellerauswahlprogramm bzw. DIN-Berechnung ist maßgeblich für die Ausführung.</div>
+  </div>
+
+  <div class="card">
+    <h3>Sicherheitsventil-Größe (Anhaltswert nach kW)</h3>
+    <p class="sub">Orientierung zur Anschlussgröße</p>
+    <div class="field">
+      <label for="sv_q">Kesselleistung (kW)</label>
+      <input type="number" inputmode="decimal" step="any" id="sv_q" placeholder="z. B. 80">
+    </div>
+    <div class="result" id="sv_out">–</div>
+    <div class="hint">⚠️ Reine Anhaltswerte aus der SHK-Praxis. Die verbindliche Auslegung des Sicherheitsventils erfolgt nach DIN EN 12828 / TRD 721 anhand des tatsächlichen Abblasevermögens (Kv-Wert des Ventils) und ist vom Kessel-/Ventilhersteller zu bestätigen.</div>
+  </div>
+
+  <div class="card">
+    <h3>VDI 2035 Füllwasserrechner</h3>
+    <p class="sub">Zulässige Gesamthärte des Heizungsfüllwassers nach VDI 2035 Blatt 1</p>
+    <div class="row">
+      <div class="field">
+        <label for="vdi_qges">Gesamtheizleistung (kW)</label>
+        <input type="number" inputmode="decimal" step="any" id="vdi_qges" placeholder="z. B. 24">
+      </div>
+      <div class="field">
+        <label for="vdi_qmin">Kleinste Einzel-Erzeugerleistung (kW)</label>
+        <input type="number" inputmode="decimal" step="any" id="vdi_qmin" placeholder="z. B. 24">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="vdi_va">Anlagenvolumen (l)</label>
+        <input type="number" inputmode="decimal" step="any" id="vdi_va" placeholder="z. B. 180">
+      </div>
+      <div class="field">
+        <label for="vdi_gemessen">Gemessene Gesamthärte (°dH, optional)</label>
+        <input type="number" inputmode="decimal" step="any" id="vdi_gemessen" placeholder="z. B. 14">
+      </div>
+    </div>
+    <button type="button" class="btn-add" onclick="uebernahmeVolumenInVdi()">⟵ Anlagenvolumen aus MAG-Auslegung übernehmen</button>
+    <label style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:0.82rem;margin:12px 0 4px;">
+      <input type="checkbox" id="vdi_umlauf" style="width:auto;flex:0 0 auto;">
+      <span>Umlaufwasserheizer (Wandgerät) oder elektr. Heizeinsatz vorhanden</span>
+    </label>
+    <div class="result" id="vdi_out">–</div>
+    <div class="hint">Bei mehreren Wärmeerzeugern zählt für das spez. Anlagenvolumen v<sub>A</sub> die Leistung des kleinsten Einzelerzeugers. Grenzwerte (gängige Reproduktion der Norm-Tabelle): ≤50 kW i. d. R. ohne Anforderung (mit Umlaufwasserheizer/Elektroheizeinsatz ≤16,8 °dH), 50–200 kW ≤11,2 °dH (v<sub>A</sub>&lt;20 l/kW) bzw. ≤8,4 °dH (20–50 l/kW), 200–600 kW ≤8,4 °dH (v<sub>A</sub>&lt;20 l/kW) sonst ≤0,11 °dH, &gt;600 kW stets ≤0,11 °dH (vollentsalzt). ⚠️ Verbreitete Vereinfachung der Norm – für die verbindliche Umsetzung Originalnorm VDI 2035 Blatt 1 bzw. Herstellertool (z. B. Reflex, SHK-Fachgroßhandel) heranziehen.</div>
+  </div>
+</section>
+
+<!-- ================= TAB 4: ÖL-BRENNER ================= -->
+<section class="panel" id="oel">
+  <h2>Öl-Brenner</h2>
+
+  <div class="card">
+    <h3>Düse → kW (mit Pumpendruck)</h3>
+    <p class="sub">Brennerleistung aus Düsengröße und Pumpendruck</p>
+    <div class="row">
+      <div class="field">
+        <label for="ol_gph">Düsengröße (US-GPH)</label>
+        <input type="number" inputmode="decimal" step="any" id="ol_gph" placeholder="z. B. 1.35">
+      </div>
+      <div class="field small">
+        <label for="ol_pref">Referenzdruck Düse (bar)</label>
+        <input type="number" inputmode="decimal" step="any" id="ol_pref" value="7">
+      </div>
+      <div class="field small">
+        <label for="ol_p">Pumpendruck aktuell (bar)</label>
+        <input type="number" inputmode="decimal" step="any" id="ol_p" placeholder="z. B. 12">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field small">
+        <label for="ol_rho">Heizöldichte (kg/l)</label>
+        <input type="number" inputmode="decimal" step="any" id="ol_rho" value="0.85">
+      </div>
+      <div class="field small">
+        <label for="ol_hu">Heizwert Hu (kWh/kg)</label>
+        <input type="number" inputmode="decimal" step="any" id="ol_hu" value="11.86">
+      </div>
+      <div class="field small">
+        <label for="ol_eta">Wirkungsgrad η (%)</label>
+        <input type="number" inputmode="decimal" step="any" id="ol_eta" value="90">
+      </div>
+    </div>
+    <div class="result" id="ol_out">–</div>
+    <div class="hint">Durchsatz steigt mit √(Pumpendruck/Referenzdruck). Düsen sind meist auf 7 bar (manche moderne Brenner auf 10–12 bar) kalibriert – Referenzdruck laut Düsenaufdruck/Datenblatt einstellen. Heizöl EL: ρ ≈ 0,83–0,86 kg/l, Hu ≈ 11,86 kWh/kg (Richtwerte).</div>
+  </div>
+
+  <div class="card">
+    <h3>Düsenvorschlag nach Ziel-Leistung</h3>
+    <p class="sub">Welche Düsengröße passt zur gewünschten kW-Zahl?</p>
+    <div class="row">
+      <div class="field">
+        <label for="dv_kw">Gewünschte Leistung (kW)</label>
+        <input type="number" inputmode="decimal" step="any" id="dv_kw" placeholder="z. B. 22">
+      </div>
+      <div class="field small">
+        <label for="dv_p">Pumpendruck (bar)</label>
+        <input type="number" inputmode="decimal" step="any" id="dv_p" placeholder="z. B. 12">
+      </div>
+      <div class="field small">
+        <label for="dv_pref">Referenzdruck (bar)</label>
+        <input type="number" inputmode="decimal" step="any" id="dv_pref" value="7">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field small">
+        <label for="dv_rho">Dichte (kg/l)</label>
+        <input type="number" inputmode="decimal" step="any" id="dv_rho" value="0.85">
+      </div>
+      <div class="field small">
+        <label for="dv_hu">Heizwert (kWh/kg)</label>
+        <input type="number" inputmode="decimal" step="any" id="dv_hu" value="11.86">
+      </div>
+      <div class="field small">
+        <label for="dv_eta">Wirkungsgrad (%)</label>
+        <input type="number" inputmode="decimal" step="any" id="dv_eta" value="90">
+      </div>
+    </div>
+    <div class="result" id="dv_out">–</div>
+    <div class="hint">Es wird die nächstliegende marktübliche Standard-Düsengröße aus der Datenbank unten vorgeschlagen (Danfoss/Delavan/Steinen verwenden dieselben GPH-Normgrößen).</div>
+  </div>
+
+  <div class="card">
+    <h3>Düsendatenbank (Danfoss / Delavan / Steinen)</h3>
+    <p class="sub">Standard-GPH-Größen mit Durchsatz bei 7 bar Referenzdruck (ρ = 0,85 kg/l)</p>
+    <div class="table-scroll">
+      <table class="db-table">
+        <thead>
+          <tr><th>GPH</th><th>l/h</th><th>kg/h</th><th></th></tr>
+        </thead>
+        <tbody id="db_tbody"></tbody>
+      </table>
+    </div>
+    <div class="hint">
+      Alle drei Hersteller bieten dieselben GPH-Normgrößen in unterschiedlichen Sprühbildern an: <b>Hohlkegel</b> (z. B. Danfoss S, Delavan B/W, Steinen Q/B – für ältere/kleinere Anlagen) und <b>Vollkegel</b> (z. B. Danfoss B/W, Delavan W/A, Steinen S/Q – für moderne Blaubrenner/Low-NOx-Technik), jeweils mit Sprühwinkeln von meist 30°/45°/60°/70°/80°/90°. Die genaue Typbezeichnung, das passende Sprühbild und der Sprühwinkel richten sich nach Brennermodell und Feuerraumgeometrie – bitte anhand der Brenner-Bedienungsanleitung bzw. des aktuellen Herstellerkatalogs bestätigen, da sich Bezeichnungen zwischen Baureihen unterscheiden.
+    </div>
+  </div>
+</section>
+
+<!-- ================= TAB 5: GAS ================= -->
+<section class="panel" id="gas">
+  <h2>Gasfeuerung</h2>
+
+  <div class="card">
+    <h3>Gasverbrauch ↔ Brennerleistung</h3>
+    <p class="sub">Beide Felder sind verknüpft – einfach eines ausfüllen</p>
+    <div class="field">
+      <label for="gv_art">Gasart</label>
+      <select id="gv_art">
+        <option value="erdgas_h" selected>Erdgas H (≈10,5 kWh/m³)</option>
+        <option value="erdgas_l">Erdgas L (≈9,0 kWh/m³)</option>
+        <option value="fluessiggas">Flüssiggas / Propan (≈25,89 kWh/m³)</option>
+        <option value="custom">Benutzerdefiniert</option>
+      </select>
+    </div>
+    <div class="row">
+      <div class="field small">
+        <label for="gv_hi">Heizwert Hi (kWh/m³)</label>
+        <input type="number" inputmode="decimal" step="any" id="gv_hi" value="10.5" disabled>
+      </div>
+      <div class="field small">
+        <label for="gv_eta">Wirkungsgrad η (%)</label>
+        <input type="number" inputmode="decimal" step="any" id="gv_eta" value="92">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="gv_q">Brennerleistung (kW)</label>
+        <input type="number" inputmode="decimal" step="any" id="gv_q" placeholder="z. B. 20">
+      </div>
+      <div class="field">
+        <label for="gv_v">Gasverbrauch (m³/h)</label>
+        <input type="number" inputmode="decimal" step="any" id="gv_v" placeholder="z. B. 2.1">
+      </div>
+    </div>
+    <div class="result" id="gv_out">–</div>
+    <div class="hint">Formel: Q[kW] = V̇[m³/h] × Hi[kWh/m³] × η. Der tatsächliche Abrechnungs-Heizwert steht auf der Gasrechnung des Versorgers und kann regional abweichen – für Abrechnungszwecke dort nachsehen.</div>
+  </div>
+
+  <div class="card">
+    <h3>Gasdruck-Umrechnung</h3>
+    <div class="row">
+      <div class="field">
+        <label for="gd_val">Wert</label>
+        <input type="number" inputmode="decimal" step="any" id="gd_val" placeholder="z. B. 20">
+      </div>
+      <div class="field small">
+        <label for="gd_unit">Einheit</label>
+        <select id="gd_unit">
+          <option value="mbar" selected>mbar</option>
+          <option value="Pa">Pa</option>
+          <option value="kPa">kPa</option>
+          <option value="bar">bar</option>
+          <option value="psi">psi</option>
+          <option value="mmWS">mmWS</option>
+        </select>
+      </div>
+    </div>
+    <div class="result" id="gd_out">–</div>
+    <div class="hint">Typische Anschlussdrücke: Erdgas ca. 20 mbar, Flüssiggas ca. 50 mbar (Angaben Gerätetypenschild beachten).</div>
+  </div>
+
+  <div class="card">
+    <h3>Gasströmungswächter Typ K – Auswahl nach kW</h3>
+    <p class="sub">Baugrößenauswahl nach DVGW-TRGI, nur Typ K (schnellschließend, zulässig für Kunststoff- und Metallleitung)</p>
+    <div class="row">
+      <div class="field">
+        <label for="gsw_art">Leitungsart</label>
+        <select id="gsw_art">
+          <option value="einzel" selected>Einzelzuleitung zu einem Gerät</option>
+          <option value="verteil">Verteilungsleitung (mehrere Geräte, Summe)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="gsw_kw">Anschlusswert (kW)</label>
+        <input type="number" inputmode="decimal" step="any" id="gsw_kw" placeholder="z. B. 24">
+      </div>
+    </div>
+    <div class="result" id="gsw_out">–</div>
+    <div class="hint">Baugrößen Typ K (metallenes Rohrnetz), Einzelzuleitung: GS 1,6 K bis 11 kW (11–13 kW nur mit Gerätesteckdose GSD) · GS 2,5 K 12–17 kW · GS 4 K 18–27 kW · GS 6 K 28–41 kW · GS 10 K 42–68 kW · GS 16 K 69–110 kW. Bei Verteilungsleitungen mit mehreren Geräten (Summenlast) gelten entsprechend höhere Werte je Baugröße. Typ K schließt bereits bei ca. 130–145 % des Nenndurchflusses (schnell); Typ M schließt erst bei ca. 180 % (langsam) und ist hier bewusst nicht hinterlegt. Verbindliche Auswahl stets nach DVGW-TRGI (G 600) und Angaben des Gasgeräte-Herstellers.</div>
+  </div>
+</section>
+
+<!-- ================= TAB 6: TRINKWASSER ================= -->
+<section class="panel" id="trinkwasser">
+  <h2>Trinkwasser / Legionellenprüfung</h2>
+
+  <div class="card">
+    <h3>Großanlagen-Bestimmung nach TrinkwV</h3>
+    <p class="sub">Besteht eine Untersuchungspflicht auf Legionellen?</p>
+    <div class="field">
+      <label for="le_nutz">Nutzungsart</label>
+      <select id="le_nutz">
+        <option value="efh">Selbstgenutztes Einfamilienhaus</option>
+        <option value="vermietet" selected>Vermietet (Mehrfamilienhaus)</option>
+        <option value="gewerblich">Gewerblich (z. B. Hotel, Pflegeheim)</option>
+        <option value="oeffentlich">Öffentlich (z. B. Behörde, Schule)</option>
+      </select>
+    </div>
+    <div class="row">
+      <div class="field small">
+        <label for="le_we">Wohneinheiten</label>
+        <input type="number" inputmode="decimal" step="any" id="le_we" placeholder="z. B. 6">
+      </div>
+      <div class="field">
+        <label for="le_sp">Speichervolumen (l)</label>
+        <input type="number" inputmode="decimal" step="any" id="le_sp" placeholder="z. B. 300">
+      </div>
+      <div class="field">
+        <label for="le_lt">Leitungsinhalt bis entferntester Entnahmestelle (l)</label>
+        <input type="number" inputmode="decimal" step="any" id="le_lt" placeholder="z. B. 4">
+      </div>
+    </div>
+    <div class="result" id="le_out">–</div>
+    <div class="hint">Großanlage nach § 3 Nr. 12 TrinkwV: Speicher-Trinkwassererwärmer &gt; 400 l <b>oder</b> Leitungsinhalt &gt; 3 l zwischen Trinkwassererwärmer-Abgang und Entnahmestelle. Untersuchungspflicht besteht nur bei Abgabe von Trinkwasser im Rahmen einer gewerblichen oder öffentlichen Tätigkeit (§ 14 Abs. 3 TrinkwV) – bei rein selbstgenutzten Einfamilienhäusern entfällt sie. Fristen und genaue Zuordnung (öffentlich/gewerblich) im Zweifel beim zuständigen Gesundheitsamt erfragen.</div>
+  </div>
+</section>
+
+</main>
+
+<footer class="app-footer">
+  Diese Toolbox liefert technische Anhaltswerte auf Basis gängiger Faustformeln und Richttabellen der SHK-Praxis (u. a. DIN EN 12828, DIN 4807, VDI 2035, DVGW-TRGI, TrinkwV). Sie ersetzt keine verbindliche Berechnung nach den einschlägigen Normen, kein Herstellerauslegungsprogramm und keine Rücksprache mit dem zuständigen Fachbetrieb, Hersteller, Schornsteinfeger oder Gesundheitsamt. Alle Angaben ohne Gewähr. Eingaben werden ausschließlich lokal in diesem Browser gespeichert (localStorage) – es findet keine Datenübertragung statt.
+</footer>
+
+<script>
+/* ===================== SHK Toolbox Profi – Logik ===================== */
+
+/* ---------- Helpers ---------- */
+function num(id){
+  var el = document.getElementById(id);
+  if(!el) return NaN;
+  var v = (el.value || '').replace(',', '.').trim();
+  if(v === '') return NaN;
+  var n = parseFloat(v);
+  return n;
+}
+function txtval(id){
+  var el = document.getElementById(id);
+  return el ? el.value : '';
+}
+function fmt(n, dec){
+  if(dec === undefined) dec = 2;
+  if(n === null || n === undefined || isNaN(n) || !isFinite(n)) return '–';
+  return n.toLocaleString('de-DE', {minimumFractionDigits:dec, maximumFractionDigits:dec});
+}
+function setHTML(id, html){
+  var el = document.getElementById(id);
+  if(el) el.innerHTML = html;
+}
+function on(ids, fn){
+  ids.forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('input', fn);
+  });
+}
+function byId(id){ return document.getElementById(id); }
+
+/* ---------- Standard-Rohrdaten (Richtwerte Innendurchmesser) ---------- */
+var ROHR_DATEN = [
+  {label: 'Kupfer 12x1 (di 10,0 mm)', di: 10.0},
+  {label: 'Kupfer 15x1 (di 13,0 mm)', di: 13.0},
+  {label: 'Kupfer 18x1 (di 16,0 mm)', di: 16.0},
+  {label: 'Kupfer 22x1 (di 20,0 mm)', di: 20.0},
+  {label: 'Kupfer 28x1,5 (di 25,0 mm)', di: 25.0},
+  {label: 'Kupfer 35x1,5 (di 32,0 mm)', di: 32.0},
+  {label: 'Kupfer 42x1,5 (di 39,0 mm)', di: 39.0},
+  {label: 'Stahl DN15 / 1/2" (di 16,0 mm)', di: 16.0},
+  {label: 'Stahl DN20 / 3/4" (di 21,6 mm)', di: 21.6},
+  {label: 'Stahl DN25 / 1" (di 27,2 mm)', di: 27.2},
+  {label: 'Stahl DN32 / 1 1/4" (di 35,9 mm)', di: 35.9},
+  {label: 'Stahl DN40 / 1 1/2" (di 41,8 mm)', di: 41.8},
+  {label: 'Stahl DN50 / 2" (di 53,0 mm)', di: 53.0},
+  {label: 'Verbundrohr 16x2 (di 12,0 mm)', di: 12.0},
+  {label: 'Verbundrohr 20x2 (di 16,0 mm)', di: 16.0},
+  {label: 'Verbundrohr 26x3 (di 20,0 mm)', di: 20.0},
+  {label: 'Verbundrohr 32x3 (di 26,0 mm)', di: 26.0}
+];
+
+function fillRohrSelect(selectId, targetInputId){
+  var sel = byId(selectId);
+  if(!sel) return;
+  sel.innerHTML = '<option value="">– Standardrohr wählen (optional) –</option>';
+  ROHR_DATEN.forEach(function(r){
+    var o = document.createElement('option');
+    o.value = r.di;
+    o.textContent = r.label;
+    sel.appendChild(o);
+  });
+  sel.addEventListener('change', function(){
+    if(sel.value){
+      byId(targetInputId).value = sel.value;
+      byId(targetInputId).dispatchEvent(new Event('input'));
+    }
+  });
+}
+
+/* ================= TAB 1: ROHRNETZ & DURCHFLUSS ================= */
+
+function calcVolumenstrom(){
+  var q = num('vs_q');
+  var dt = num('vs_dt');
+  var out;
+  if(isNaN(q) || isNaN(dt) || dt <= 0){
+    out = '<span class="muted">Bitte Heizleistung und Spreizung eingeben.</span>';
+  } else {
+    var vM3h = q / (1.163 * dt);
+    var vLh = vM3h * 1000;
+    out = 'Volumenstrom: <b>' + fmt(vLh,0) + ' l/h</b> &nbsp;/&nbsp; <b>' + fmt(vM3h,3) + ' m³/h</b>';
+  }
+  setHTML('vs_out', out);
+}
+
+function calcRohrinhalt(){
+  var d = num('ri_d');
+  var l = num('ri_l');
+  var out;
+  if(isNaN(d) || isNaN(l) || d <= 0 || l <= 0){
+    out = '<span class="muted">Bitte Innendurchmesser und Länge eingeben.</span>';
+  } else {
+    var vLiter = (Math.PI * d * d * l) / 4000;
+    out = 'Rohrinhalt: <b>' + fmt(vLiter,3) + ' l</b>';
+  }
+  setHTML('ri_out', out);
+}
+
+function calcFliessgeschwindigkeit(){
+  var v = num('fg_v');
+  var d = num('fg_d');
+  var out;
+  if(isNaN(v) || isNaN(d) || d <= 0){
+    out = '<span class="muted">Bitte Volumenstrom und Innendurchmesser eingeben.</span>';
+  } else {
+    var vM3h = v / 1000;
+    var areaM2 = Math.PI/4 * Math.pow(d/1000, 2);
+    var speed = (vM3h/3600) / areaM2;
+    var hint = '';
+    if(speed > 1.5) hint = ' ⚠️ sehr hoch – Geräusche/Erosion möglich';
+    else if(speed < 0.15) hint = ' ℹ️ sehr niedrig – Entlüftung/Ablagerung prüfen';
+    out = 'Fließgeschwindigkeit: <b>' + fmt(speed,3) + ' m/s</b>' + hint;
+  }
+  setHTML('fg_out', out);
+}
+
+var rohrRowCount = 0;
+function addRohrRow(di, laenge){
+  rohrRowCount++;
+  var id = 'arn_row_' + rohrRowCount;
+  var wrap = document.createElement('div');
+  wrap.className = 'row rowline';
+  wrap.id = id;
+  wrap.innerHTML =
+    '<div class="field small">' +
+      '<label>Innen-Ø (mm)</label>' +
+      '<input type="number" inputmode="decimal" step="any" id="'+id+'_d" value="'+(di||'')+'">' +
+    '</div>' +
+    '<div class="field small">' +
+      '<label>Länge (m)</label>' +
+      '<input type="number" inputmode="decimal" step="any" id="'+id+'_l" value="'+(laenge||'')+'">' +
+    '</div>' +
+    '<div class="field small result-mini" id="'+id+'_res">– l</div>' +
+    '<button type="button" class="btn-remove" aria-label="Zeile entfernen" onclick="removeRohrRow(\''+id+'\')">✕</button>';
+  byId('arn_rows').appendChild(wrap);
+  on([id+'_d', id+'_l'], calcAnlageninhalt);
+}
+function removeRohrRow(id){
+  var el = byId(id);
+  if(el){ el.remove(); calcAnlageninhalt(); }
+}
+function calcAnlageninhalt(){
+  var rows = document.querySelectorAll('#arn_rows .rowline');
+  var sumRohr = 0;
+  rows.forEach(function(r){
+    var d = num(r.id + '_d');
+    var l = num(r.id + '_l');
+    var res = byId(r.id + '_res');
+    if(!isNaN(d) && !isNaN(l) && d>0 && l>0){
+      var v = (Math.PI * d*d*l)/4000;
+      sumRohr += v;
+      if(res) res.textContent = fmt(v,2) + ' l';
+    } else {
+      if(res) res.textContent = '– l';
+    }
+  });
+  var hk = num('arn_hk'); if(isNaN(hk)) hk = 0;
+  var kessel = num('arn_kessel'); if(isNaN(kessel)) kessel = 0;
+  var gesamt = sumRohr + hk + kessel;
+  setHTML('arn_out',
+    'Rohrnetz: <b>' + fmt(sumRohr,2) + ' l</b> &nbsp;+&nbsp; Heizkörper: <b>' + fmt(hk,2) + ' l</b> &nbsp;+&nbsp; Kessel/Puffer: <b>' + fmt(kessel,2) + ' l</b><br>' +
+    '<span class="result-big">Gesamt-Anlageninhalt: ' + fmt(gesamt,1) + ' l</span>'
+  );
+  window.__anlageninhalt = isNaN(gesamt) ? 0 : gesamt;
+}
+function uebernahmeAnlageninhalt(){
+  var v = window.__anlageninhalt || 0;
+  byId('mag_va').value = Math.round(v*10)/10;
+  byId('mag_va').dispatchEvent(new Event('input'));
+  switchTab('mag');
+  byId('mag_va').focus();
+}
+
+function calcUeberschlag(){
+  var q = num('uv_q');
+  var typ = txtval('uv_typ');
+  var faktorFeld = byId('uv_faktor');
+  if(typ !== 'custom'){
+    faktorFeld.value = typ;
+    faktorFeld.disabled = true;
+  } else {
+    faktorFeld.disabled = false;
+  }
+  var faktor = num('uv_faktor');
+  var puffer = num('uv_puffer'); if(isNaN(puffer)) puffer = 0;
+  var out = '<span class="muted">Bitte Heizleistung eingeben.</span>';
+  window.__ueberschlagVol = 0;
+  if(!isNaN(q) && q>0 && !isNaN(faktor) && faktor>0){
+    var basis = q*faktor;
+    var vol = basis + puffer;
+    window.__ueberschlagVol = vol;
+    out = 'Geschätzter Anlageninhalt: <b>' + fmt(basis,1) + ' l</b>' + (puffer>0 ? ' + Puffer ' + fmt(puffer,1) + ' l' : '') + '<br>' +
+          '<span class="result-big">Gesamt ≈ ' + fmt(vol,1) + ' l</span>';
+  }
+  setHTML('uv_out', out);
+}
+function uebernahmeUeberschlag(){
+  var v = window.__ueberschlagVol || 0;
+  byId('mag_va').value = Math.round(v*10)/10;
+  byId('mag_va').dispatchEvent(new Event('input'));
+  switchTab('mag');
+  byId('mag_va').focus();
+}
+
+/* ================= TAB 2: HEIZKÖRPER ================= */
+
+function calcHeizkoerper(){
+  var qn = num('hk_qn');
+  var vl = num('hk_vl');
+  var rl = num('hk_rl');
+  var traum = num('hk_traum');
+  var n = num('hk_n');
+  if(isNaN(n) || n<=0) n = 1.3;
+  var out = '<span class="muted">Bitte Normleistung, VL/RL und Raumtemperatur eingeben.</span>';
+  if(!isNaN(qn) && !isNaN(vl) && !isNaN(rl) && !isNaN(traum)){
+    var dtm = (vl+rl)/2 - traum;
+    if(dtm > 0){
+      var qAktuell = qn * Math.pow(dtm/50, n);
+      out = 'Mittlere Übertemperatur: <b>' + fmt(dtm,1) + ' K</b><br>' +
+            'Aktuelle Heizkörperleistung: <b>' + fmt(qAktuell,0) + ' W</b> (' + fmt(qAktuell/1000,2) + ' kW)';
+    } else {
+      out = '<span class="muted">Vorlauf-/Rücklauftemperatur liegt nicht über Raumtemperatur.</span>';
+    }
+  }
+  setHTML('hk_out', out);
+
+  var qziel = num('hk_qziel');
+  var out2 = '';
+  if(!isNaN(qziel) && !isNaN(vl) && !isNaN(rl) && !isNaN(traum)){
+    var dtm2 = (vl+rl)/2 - traum;
+    if(dtm2 > 0){
+      var qnBenoetigt = qziel / Math.pow(dtm2/50, n);
+      out2 = 'Benötigte Normleistung (75/65/20) für ' + fmt(qziel,0) + ' W bei diesen Temperaturen: <b>' + fmt(qnBenoetigt,0) + ' W</b>';
+    }
+  }
+  setHTML('hk_out2', out2);
+}
+
+function calcVlRl(){
+  var q = num('vlrl_q');
+  var v = num('vlrl_v');
+  var vl = num('vlrl_vl');
+  var out = '<span class="muted">Bitte Leistung, Volumenstrom und Vorlauftemperatur eingeben.</span>';
+  if(!isNaN(q) && !isNaN(v) && v>0 && !isNaN(vl)){
+    var dt = q / (1.163 * (v/1000));
+    var rl = vl - dt;
+    out = 'Temperaturspreizung ΔT: <b>' + fmt(dt,1) + ' K</b><br>' +
+          'Rücklauftemperatur: <b>' + fmt(rl,1) + ' °C</b>';
+  }
+  setHTML('vlrl_out', out);
+}
+
+function convertDpToBar(val, unit){
+  if(unit === 'bar') return val;
+  if(unit === 'kPa') return val/100;
+  if(unit === 'mbar') return val/1000;
+  return val;
+}
+function calcKv(){
+  var v = num('kv_v');
+  var dp = num('kv_dp');
+  var unit = txtval('kv_dpunit');
+  var out = '<span class="muted">Bitte Volumenstrom und Differenzdruck eingeben.</span>';
+  if(!isNaN(v) && !isNaN(dp) && dp>0){
+    var dpBar = convertDpToBar(dp, unit);
+    var kv = v / Math.sqrt(dpBar);
+    out = 'Erforderlicher Kv-Wert: <b>' + fmt(kv,2) + ' m³/h</b> (bei 1 bar Δp)';
+  }
+  setHTML('kv_out', out);
+
+  var kvs = num('kv_kvs');
+  var out2 = '';
+  if(!isNaN(kvs) && !isNaN(dp) && dp>0){
+    var dpBar2 = convertDpToBar(dp, unit);
+    var vmax = kvs * Math.sqrt(dpBar2);
+    out2 = 'Durchfluss bei Kvs = ' + fmt(kvs,2) + ' und diesem Δp: <b>' + fmt(vmax,2) + ' m³/h</b>';
+  }
+  setHTML('kv_out2', out2);
+}
+
+function calcExponent(){
+  var vl1=num('hn_vl1'), rl1=num('hn_rl1'), tr1=num('hn_tr1'), q1=num('hn_q1');
+  var vl2=num('hn_vl2'), rl2=num('hn_rl2'), tr2=num('hn_tr2'), q2=num('hn_q2');
+  var out = '<span class="muted">Bitte beide Messpunkte vollständig eingeben.</span>';
+  window.__hnExponent = NaN;
+  var werte = [vl1,rl1,tr1,q1,vl2,rl2,tr2,q2];
+  var vollstaendig = werte.every(function(v){ return !isNaN(v); });
+  if(vollstaendig){
+    var dtm1 = (vl1+rl1)/2 - tr1;
+    var dtm2 = (vl2+rl2)/2 - tr2;
+    if(dtm1>0 && dtm2>0 && q1>0 && q2>0 && dtm1!==dtm2){
+      var n = Math.log(q1/q2) / Math.log(dtm1/dtm2);
+      if(n>0 && isFinite(n)){
+        window.__hnExponent = n;
+        out = 'ΔT_m1: <b>' + fmt(dtm1,1) + ' K</b> bei ' + fmt(q1,0) + ' W &nbsp;|&nbsp; ΔT_m2: <b>' + fmt(dtm2,1) + ' K</b> bei ' + fmt(q2,0) + ' W<br>' +
+              '<span class="result-big">Exponent n = ' + fmt(n,3) + '</span>';
+      } else {
+        out = '⚠️ Mit diesen Werten ergibt sich kein plausibler Exponent – Eingaben prüfen.';
+      }
+    } else {
+      out = '⚠️ Messpunkte müssen sich unterscheiden und ΔT_m jeweils größer 0 sein.';
+    }
+  }
+  setHTML('hn_out', out);
+}
+function uebernahmeExponent(){
+  if(!isNaN(window.__hnExponent)){
+    byId('hk_n').value = Math.round(window.__hnExponent*1000)/1000;
+    byId('hk_n').dispatchEvent(new Event('input'));
+    switchTab('heizkoerper');
+    byId('hk_n').scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+
+/* ================= TAB 3: MAG & SICHERHEITSVENTIL ================= */
+
+function calcMagVordruck(){
+  var h = num('mv_h');
+  var safety = num('mv_safety');
+  if(isNaN(safety)) safety = 0.2;
+  var out = '<span class="muted">Bitte statische Höhe eingeben.</span>';
+  var p0 = NaN;
+  if(!isNaN(h) && h>=0){
+    p0 = (h/10) + safety;
+    out = 'Mindest-Vordruck p0: <b>' + fmt(p0,2) + ' bar</b>';
+  }
+  setHTML('mv_out', out);
+  window.__p0 = p0;
+}
+function uebernahmeVordruck(){
+  if(!isNaN(window.__p0)){
+    byId('mf_p0').value = Math.round(window.__p0*100)/100;
+    byId('mf_p0').dispatchEvent(new Event('input'));
+  }
+}
+function calcMagFuelldruck(){
+  var p0 = num('mf_p0');
+  var zu = num('mf_zu');
+  if(isNaN(zu)) zu = 0.3;
+  var out = '<span class="muted">Bitte Vordruck eingeben.</span>';
+  if(!isNaN(p0)){
+    var pf = p0 + zu;
+    out = 'Empfohlener Fülldruck (kalt): <b>' + fmt(pf,2) + ' bar</b>';
+  }
+  setHTML('mf_out', out);
+}
+
+var AUSDEHNUNG_TABELLE = [
+  {t:20, n:0.0018},
+  {t:30, n:0.0044},
+  {t:40, n:0.0078},
+  {t:50, n:0.0121},
+  {t:60, n:0.0171},
+  {t:70, n:0.0229},
+  {t:80, n:0.0294},
+  {t:90, n:0.0369},
+  {t:100, n:0.0434},
+  {t:110, n:0.0509},
+  {t:120, n:0.0592}
+];
+function interpolateAusdehnung(t){
+  var tab = AUSDEHNUNG_TABELLE;
+  if(t <= tab[0].t) return tab[0].n;
+  if(t >= tab[tab.length-1].t) return tab[tab.length-1].n;
+  for(var i=0;i<tab.length-1;i++){
+    if(t >= tab[i].t && t <= tab[i+1].t){
+      var frac = (t - tab[i].t) / (tab[i+1].t - tab[i].t);
+      return tab[i].n + frac*(tab[i+1].n - tab[i].n);
+    }
+  }
+  return tab[tab.length-1].n;
+}
+var MAG_NORMGROESSEN = [8,12,18,25,35,50,60,80,100,150,200,250,300,400,500,600,800,1000];
+function naechsteNormgroesse(v){
+  for(var i=0;i<MAG_NORMGROESSEN.length;i++){
+    if(MAG_NORMGROESSEN[i] >= v) return MAG_NORMGROESSEN[i];
+  }
+  return v;
+}
+
+function calcMagVoll(){
+  var va = num('mag_va');
+  var t = num('mag_t');
+  var h = num('mag_h');
+  var safety = num('mag_safety');
+  if(isNaN(safety)) safety = 0.2;
+  var psv = num('mag_psv');
+
+  var out = '<span class="muted">Bitte Anlageninhalt, Vorlauftemperatur, Höhe und Ansprechdruck eingeben.</span>';
+
+  if(!isNaN(va) && va>0 && !isNaN(t) && !isNaN(h) && !isNaN(psv)){
+    var ne = interpolateAusdehnung(t);
+    var ve = va * ne;
+    var p0 = (h/10) + safety;
+    if(psv <= p0){
+      out = '⚠️ Ansprechdruck des Sicherheitsventils muss größer als der Vordruck (' + fmt(p0,2) + ' bar) sein.';
+    } else {
+      var vn = ve * (psv+1) / (psv - p0);
+      var vorschlag = naechsteNormgroesse(vn);
+      out =
+        'Ausdehnungsvolumen Ve: <b>' + fmt(ve,2) + ' l</b> (Ausdehnungszahl ' + fmt(ne*100,2) + ' %)<br>' +
+        'Vordruck p0: <b>' + fmt(p0,2) + ' bar</b><br>' +
+        'Erforderliches Nennvolumen VN: <b>' + fmt(vn,1) + ' l</b><br>' +
+        '<span class="result-big">Vorschlag Normgröße: ' + fmt(vorschlag,0) + ' l</span>';
+    }
+  }
+  setHTML('mag_out', out);
+}
+
+var SV_TABELLE = [
+  {bis:50, groesse:'DN15 / 1/2"'},
+  {bis:100, groesse:'DN20 / 3/4"'},
+  {bis:150, groesse:'DN25 / 1"'},
+  {bis:250, groesse:'DN32 / 1 1/4"'},
+  {bis:400, groesse:'DN40 / 1 1/2"'},
+  {bis:600, groesse:'DN50 / 2"'}
+];
+function calcSvGroesse(){
+  var q = num('sv_q');
+  var out = '<span class="muted">Bitte Heizleistung eingeben.</span>';
+  if(!isNaN(q) && q>0){
+    var treffer = null;
+    for(var i=0;i<SV_TABELLE.length;i++){
+      if(q <= SV_TABELLE[i].bis){ treffer = SV_TABELLE[i]; break; }
+    }
+    if(!treffer){
+      out = '⚠️ Für Leistungen über ' + SV_TABELLE[SV_TABELLE.length-1].bis + ' kW ist eine Einzelberechnung nach DIN EN 12828 / TRD 721 erforderlich.';
+    } else {
+      out = 'Anhaltswert Sicherheitsventil-Anschlussgröße: <b>' + treffer.groesse + '</b>';
+    }
+  }
+  setHTML('sv_out', out);
+}
+
+/* VDI 2035 Blatt 1 – Grenzwerte Gesamthärte (gängige Reproduktion der Norm-Tabelle) */
+var VDI2035_GRUPPEN = [
+  {maxKW:50,       grenzen:[{maxVa:20, dH:null}, {maxVa:50, dH:16.8}, {maxVa:Infinity, dH:0.11}]},
+  {maxKW:200,      grenzen:[{maxVa:20, dH:11.2}, {maxVa:50, dH:8.4},  {maxVa:Infinity, dH:0.11}]},
+  {maxKW:600,      grenzen:[{maxVa:20, dH:8.4},  {maxVa:50, dH:0.11}, {maxVa:Infinity, dH:0.11}]},
+  {maxKW:Infinity, grenzen:[{maxVa:20, dH:0.11}, {maxVa:50, dH:0.11}, {maxVa:Infinity, dH:0.11}]}
+];
+function calcVdi2035(){
+  var qges = num('vdi_qges');
+  var qmin = num('vdi_qmin');
+  var va = num('vdi_va');
+  var umlauf = byId('vdi_umlauf').checked;
+  var gemessen = num('vdi_gemessen');
+
+  var out = '<span class="muted">Bitte Gesamtheizleistung, kleinste Erzeugerleistung und Anlagenvolumen eingeben.</span>';
+  if(!isNaN(qges) && qges>0 && !isNaN(qmin) && qmin>0 && !isNaN(va) && va>0){
+    var vA = va / qmin;
+    var gruppe = VDI2035_GRUPPEN[VDI2035_GRUPPEN.length-1];
+    for(var i=0;i<VDI2035_GRUPPEN.length;i++){
+      if(qges <= VDI2035_GRUPPEN[i].maxKW){ gruppe = VDI2035_GRUPPEN[i]; break; }
+    }
+    var grenzObj = gruppe.grenzen[gruppe.grenzen.length-1];
+    for(var j=0;j<gruppe.grenzen.length;j++){
+      if(vA < gruppe.grenzen[j].maxVa){ grenzObj = gruppe.grenzen[j]; break; }
+    }
+    var grenzwert = grenzObj.dH;
+    if(grenzwert === null){
+      grenzwert = umlauf ? 16.8 : null;
+    }
+    var grenzTxt = grenzwert === null ? 'keine Anforderung an die Gesamthärte' : '≤ ' + fmt(grenzwert,2) + ' °dH';
+    out = 'Spez. Anlagenvolumen v<sub>A</sub>: <b>' + fmt(vA,1) + ' l/kW</b><br>' +
+          '<span class="result-big">Zulässige Gesamthärte: ' + grenzTxt + '</span>';
+    if(!isNaN(gemessen)){
+      if(grenzwert === null){
+        out += '<br>' + badge('ok', 'Keine Anforderung – gemessen ' + fmt(gemessen,1) + ' °dH');
+      } else if(gemessen <= grenzwert){
+        out += '<br>' + badge('ok', 'i. O. (' + fmt(gemessen,1) + ' °dH ≤ ' + fmt(grenzwert,2) + ' °dH)');
+      } else {
+        out += '<br>' + badge('alert', 'Enthärtung erforderlich (' + fmt(gemessen,1) + ' °dH > ' + fmt(grenzwert,2) + ' °dH)');
+      }
+    }
+  }
+  setHTML('vdi_out', out);
+}
+function uebernahmeVolumenInVdi(){
+  var v = num('mag_va');
+  if(!isNaN(v)){
+    byId('vdi_va').value = v;
+    byId('vdi_va').dispatchEvent(new Event('input'));
+  }
+}
+
+/* ================= TAB 4: ÖL-BRENNER ================= */
+
+function calcDueseKw(){
+  var gph = num('ol_gph');
+  var pref = num('ol_pref'); if(isNaN(pref)) pref = 7;
+  var p = num('ol_p');
+  var rho = num('ol_rho'); if(isNaN(rho)) rho = 0.85;
+  var hu = num('ol_hu'); if(isNaN(hu)) hu = 11.86;
+  var eta = num('ol_eta'); if(isNaN(eta)) eta = 90;
+
+  var out = '<span class="muted">Bitte Düsengröße und Pumpendruck eingeben.</span>';
+  if(!isNaN(gph) && gph>0 && !isNaN(p) && p>0 && pref>0){
+    var gphActual = gph * Math.sqrt(p/pref);
+    var lh = gphActual * 3.785;
+    var kgh = lh * rho;
+    var kw = kgh * hu * (eta/100);
+    out =
+      'Tatsächlicher Durchsatz: <b>' + fmt(gphActual,3) + ' GPH</b><br>' +
+      'Ölmenge: <b>' + fmt(lh,3) + ' l/h</b> &nbsp;/&nbsp; <b>' + fmt(kgh,3) + ' kg/h</b><br>' +
+      '<span class="result-big">Brennerleistung: ' + fmt(kw,2) + ' kW</span>';
+  }
+  setHTML('ol_out', out);
+}
+
+var DUESEN_GPH = [0.40,0.50,0.55,0.60,0.65,0.75,0.85,0.90,1.00,1.10,1.20,1.25,1.35,1.50,1.65,1.75,2.00,2.25,2.50,2.75,3.00,3.50,4.00,4.50,5.00,5.50,6.00,6.50,7.00,7.50,8.00,8.50,9.00,9.50,10.00];
+
+function buildDuesenTabelle(){
+  var tbody = byId('db_tbody');
+  if(!tbody) return;
+  tbody.innerHTML = '';
+  var rhoRef = 0.85;
+  DUESEN_GPH.forEach(function(g){
+    var lh = g * 3.785;
+    var kgh = lh * rhoRef;
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + fmt(g,2) + '</td><td>' + fmt(lh,2) + '</td><td>' + fmt(kgh,2) + '</td>' +
+      '<td><button type="button" class="btn-use" onclick="uebernahmeDuese(' + g + ')">übernehmen</button></td>';
+    tbody.appendChild(tr);
+  });
+}
+function uebernahmeDuese(g){
+  byId('ol_gph').value = g;
+  byId('ol_gph').dispatchEvent(new Event('input'));
+  switchTab('oel');
+  byId('ol_gph').scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function calcDuesenvorschlag(){
+  var kwZiel = num('dv_kw');
+  var p = num('dv_p');
+  var pref = num('dv_pref'); if(isNaN(pref)) pref = 7;
+  var rho = num('dv_rho'); if(isNaN(rho)) rho = 0.85;
+  var hu = num('dv_hu'); if(isNaN(hu)) hu = 11.86;
+  var eta = num('dv_eta'); if(isNaN(eta)) eta = 90;
+
+  var out = '<span class="muted">Bitte gewünschte Leistung und Pumpendruck eingeben.</span>';
+  if(!isNaN(kwZiel) && kwZiel>0 && !isNaN(p) && p>0){
+    var kgh = kwZiel / (hu * (eta/100));
+    var lh = kgh / rho;
+    var gphActual = lh / 3.785;
+    var gphRated = gphActual / Math.sqrt(p/pref);
+
+    var best = DUESEN_GPH[0];
+    var bestDiff = Math.abs(DUESEN_GPH[0]-gphRated);
+    DUESEN_GPH.forEach(function(g){
+      var d = Math.abs(g-gphRated);
+      if(d < bestDiff){ bestDiff = d; best = g; }
+    });
+    var realActual = best * Math.sqrt(p/pref);
+    var realLh = realActual * 3.785;
+    var realKgh = realLh * rho;
+    var realKw = realKgh * hu * (eta/100);
+
+    out =
+      'Rechnerisch benötigte Düsengröße (bei Referenzdruck ' + fmt(pref,1) + ' bar): <b>' + fmt(gphRated,3) + ' GPH</b><br>' +
+      '<span class="result-big">Düsenvorschlag: ' + fmt(best,2) + ' GPH</span><br>' +
+      'Damit tatsächlich erreichte Leistung bei ' + fmt(p,1) + ' bar Pumpendruck: <b>' + fmt(realKw,2) + ' kW</b> (' + fmt(realKgh,2) + ' kg/h)';
+  }
+  setHTML('dv_out', out);
+}
+
+/* ================= TAB 5: GAS ================= */
+
+var GAS_HEIZWERTE = {
+  'erdgas_h': 10.5,
+  'erdgas_l': 9.0,
+  'fluessiggas': 25.89,
+  'custom': null
+};
+function updateGasHiField(){
+  var art = txtval('gv_art');
+  var hiField = byId('gv_hi');
+  if(art !== 'custom'){
+    hiField.value = GAS_HEIZWERTE[art];
+    hiField.disabled = true;
+  } else {
+    hiField.disabled = false;
+  }
+}
+var gasLock = false;
+function calcGasFromQ(){
+  if(gasLock) return;
+  gasLock = true;
+  var q = num('gv_q');
+  var hi = num('gv_hi');
+  var eta = num('gv_eta'); if(isNaN(eta)) eta = 92;
+  if(!isNaN(q) && !isNaN(hi) && hi>0){
+    var v = q / (hi * (eta/100));
+    byId('gv_v').value = Math.round(v*1000)/1000;
+  }
+  gasLock = false;
+  renderGasOut();
+}
+function calcGasFromV(){
+  if(gasLock) return;
+  gasLock = true;
+  var v = num('gv_v');
+  var hi = num('gv_hi');
+  var eta = num('gv_eta'); if(isNaN(eta)) eta = 92;
+  if(!isNaN(v) && !isNaN(hi) && hi>0){
+    var q = v * hi * (eta/100);
+    byId('gv_q').value = Math.round(q*1000)/1000;
+  }
+  gasLock = false;
+  renderGasOut();
+}
+function renderGasOut(){
+  var q = num('gv_q');
+  var v = num('gv_v');
+  var out = '<span class="muted">Bitte Leistung oder Gasverbrauch eingeben.</span>';
+  if(!isNaN(q) && !isNaN(v)){
+    out = 'Brennerleistung: <b>' + fmt(q,2) + ' kW</b> &nbsp;↔&nbsp; Gasverbrauch: <b>' + fmt(v,3) + ' m³/h</b>';
+  }
+  setHTML('gv_out', out);
+}
+
+function toPaFactor(unit){
+  switch(unit){
+    case 'mbar': return 100;
+    case 'Pa': return 1;
+    case 'kPa': return 1000;
+    case 'bar': return 100000;
+    case 'psi': return 6894.76;
+    case 'mmWS': return 9.80665;
+  }
+  return 1;
+}
+function calcGasdruck(){
+  var val = num('gd_val');
+  var unit = txtval('gd_unit');
+  var out = '<span class="muted">Bitte Wert eingeben.</span>';
+  if(!isNaN(val)){
+    var pa = val * toPaFactor(unit);
+    var rows = [
+      ['mbar', pa/toPaFactor('mbar')],
+      ['Pa', pa/toPaFactor('Pa')],
+      ['kPa', pa/toPaFactor('kPa')],
+      ['bar', pa/toPaFactor('bar')],
+      ['psi', pa/toPaFactor('psi')],
+      ['mmWS', pa/toPaFactor('mmWS')]
+    ];
+    out = rows.map(function(r){ return r[0] + ': <b>' + fmt(r[1], r[0]==='bar'?5:(r[0]==='kPa'?3:2)) + '</b>'; }).join(' &nbsp;|&nbsp; ');
+  }
+  setHTML('gd_out', out);
+}
+
+/* Gasströmungswächter Typ K – Baugrößen nach DVGW-TRGI (metallenes Rohrnetz) */
+var GS_TYP_K = [
+  {size:'GS 1,6 K', flow:1.6, einzelMax:13, einzelGsdGrenze:11, verteilMax:13},
+  {size:'GS 2,5 K', flow:2.5, einzelMax:17, verteilMax:22},
+  {size:'GS 4 K',   flow:4,   einzelMax:27, verteilMax:34},
+  {size:'GS 6 K',   flow:6,   einzelMax:41, verteilMax:51},
+  {size:'GS 10 K',  flow:10,  einzelMax:68, verteilMax:86},
+  {size:'GS 16 K',  flow:16,  einzelMax:110, verteilMax:138}
+];
+function calcGasstroemungswaechter(){
+  var kw = num('gsw_kw');
+  var art = txtval('gsw_art');
+  var out = '<span class="muted">Bitte Anschlusswert eingeben.</span>';
+  if(!isNaN(kw) && kw>0){
+    var treffer = null;
+    for(var i=0;i<GS_TYP_K.length;i++){
+      var row = GS_TYP_K[i];
+      var max = (art === 'einzel') ? row.einzelMax : row.verteilMax;
+      if(kw <= max){ treffer = row; break; }
+    }
+    if(!treffer){
+      out = '⚠️ Anschlusswert über 138 kW (max. GS 16 K) – mehrere Gasströmungswächter oder TRGI-Einzelplanung erforderlich.';
+    } else {
+      var hinweisGsd = '';
+      if(treffer.size === 'GS 1,6 K' && art === 'einzel' && kw > treffer.einzelGsdGrenze){
+        hinweisGsd = ' (im Bereich ' + treffer.einzelGsdGrenze + '–13 kW nur zulässig mit Gerätesteckdose/GSD)';
+      }
+      out = '<span class="result-big">Vorschlag: ' + treffer.size + '</span> (Nenndurchfluss ' + fmt(treffer.flow,1) + ' m³/h)' + hinweisGsd;
+    }
+  }
+  setHTML('gsw_out', out);
+}
+
+/* ================= TAB 6: TRINKWASSER / LEGIONELLEN ================= */
+
+function calcLegionellen(){
+  var we = num('le_we');
+  var nutz = txtval('le_nutz');
+  var sp = num('le_sp');
+  var lt = num('le_lt');
+
+  var badges = [];
+  var fristenhinweis = '';
+
+  if(nutz === 'efh'){
+    badges.push(badge('ok', 'Keine Untersuchung erforderlich'));
+    fristenhinweis = 'Selbstgenutztes Einfamilienhaus: Trinkwasser wird nicht im Rahmen einer gewerblichen/öffentlichen Tätigkeit abgegeben – keine Untersuchungspflicht nach TrinkwV.';
+  } else if(isNaN(sp) || isNaN(lt)){
+    badges.push(badge('muted', 'Bitte Speichervolumen und Leitungsinhalt eingeben'));
+  } else {
+    var grossanlage = (sp > 400) || (lt > 3);
+    if(grossanlage){
+      badges.push(badge('warn', 'Großanlage'));
+      badges.push(badge('alert', 'Untersuchung erforderlich'));
+      if(nutz === 'oeffentlich'){
+        fristenhinweis = 'Öffentliche Einrichtung mit Großanlage: Untersuchung mindestens <b>jährlich</b> (§ 31 TrinkwV). Erstprüfung einer Neuanlage spätestens 3–12 Monate nach Inbetriebnahme.';
+      } else {
+        fristenhinweis = 'Vermietet/gewerblich genutzte Großanlage: Untersuchung mindestens <b>alle 3 Jahre</b> (§ 31 TrinkwV). Erstprüfung einer Neuanlage spätestens 3–12 Monate nach Inbetriebnahme.';
+      }
+    } else {
+      badges.push(badge('ok', 'Kleinanlage'));
+      badges.push(badge('ok', 'Keine Untersuchung erforderlich'));
+      fristenhinweis = 'Speicher ≤ 400 l und Leitungsinhalt ≤ 3 l bis zur entferntesten Entnahmestelle: keine systemische Untersuchungspflicht nach TrinkwV.';
+    }
+  }
+
+  var weHinweis = '';
+  if(!isNaN(we) && we>1){
+    weHinweis = '<div class="hint">Mehrfamilienhaus mit ' + fmt(we,0) + ' Wohneinheiten – Vermieterpflichten (Information der Mieter über Untersuchungsergebnisse) beachten.</div>';
+  }
+
+  setHTML('le_out', badges.join(' ') + '<div class="hint" style="margin-top:8px">' + fristenhinweis + '</div>' + weHinweis);
+}
+function badge(type, text){
+  return '<span class="badge badge-' + type + '">✅ ' + text + '</span>';
+}
+
+/* ================= TAB-NAVIGATION ================= */
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === name); });
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.toggle('active', p.id === name); });
+  try{ localStorage.setItem('shk_lasttab', name); }catch(e){}
+  window.scrollTo(0,0);
+}
+
+/* ================= PERSISTENZ ================= */
+function saveAllInputs(){
+  try{
+    var data = {};
+    document.querySelectorAll('input, select').forEach(function(el){
+      if(!el.id) return;
+      if(el.type === 'checkbox'){ data[el.id] = el.checked; }
+      else { data[el.id] = el.value; }
+    });
+    localStorage.setItem('shk_data', JSON.stringify(data));
+  }catch(e){}
+}
+function restoreAllInputs(){
+  try{
+    var raw = localStorage.getItem('shk_data');
+    if(!raw) return;
+    var data = JSON.parse(raw);
+    Object.keys(data).forEach(function(id){
+      var el = byId(id);
+      if(!el || el.type === 'button') return;
+      if(el.type === 'checkbox'){ el.checked = !!data[id]; }
+      else { el.value = data[id]; }
+    });
+  }catch(e){}
+}
+
+/* ================= INIT ================= */
+function recalcAll(){
+  calcVolumenstrom();
+  calcRohrinhalt();
+  calcFliessgeschwindigkeit();
+  calcAnlageninhalt();
+  calcUeberschlag();
+  calcHeizkoerper();
+  calcVlRl();
+  calcKv();
+  calcExponent();
+  calcMagVordruck();
+  calcMagFuelldruck();
+  calcMagVoll();
+  calcSvGroesse();
+  calcVdi2035();
+  calcDueseKw();
+  calcDuesenvorschlag();
+  updateGasHiField();
+  renderGasOut();
+  calcGasdruck();
+  calcGasstroemungswaechter();
+  calcLegionellen();
+}
+
+function initApp(){
+  document.querySelectorAll('.tab').forEach(function(btn){
+    btn.addEventListener('click', function(){ switchTab(btn.dataset.tab); });
+  });
+
+  fillRohrSelect('ri_sel', 'ri_d');
+  fillRohrSelect('fg_sel', 'fg_d');
+
+  addRohrRow('', '');
+  addRohrRow('', '');
+
+  on(['vs_q','vs_dt'], calcVolumenstrom);
+  on(['ri_d','ri_l'], calcRohrinhalt);
+  on(['fg_v','fg_d'], calcFliessgeschwindigkeit);
+  on(['arn_hk','arn_kessel'], calcAnlageninhalt);
+
+  on(['hk_qn','hk_vl','hk_rl','hk_traum','hk_n','hk_qziel'], calcHeizkoerper);
+  on(['vlrl_q','vlrl_v','vlrl_vl'], calcVlRl);
+  on(['kv_v','kv_dp','kv_kvs'], calcKv);
+  byId('kv_dpunit').addEventListener('change', calcKv);
+  on(['hn_vl1','hn_rl1','hn_tr1','hn_q1','hn_vl2','hn_rl2','hn_tr2','hn_q2'], calcExponent);
+
+  on(['uv_q','uv_faktor','uv_puffer'], calcUeberschlag);
+  byId('uv_typ').addEventListener('change', calcUeberschlag);
+
+  on(['mv_h','mv_safety'], calcMagVordruck);
+  byId('mv_safety').addEventListener('change', calcMagVordruck);
+  on(['mf_p0','mf_zu'], calcMagFuelldruck);
+  byId('mf_zu').addEventListener('change', calcMagFuelldruck);
+  on(['mag_va','mag_t','mag_h','mag_safety','mag_psv'], calcMagVoll);
+  byId('mag_safety').addEventListener('change', calcMagVoll);
+  on(['sv_q'], calcSvGroesse);
+
+  on(['vdi_qges','vdi_qmin','vdi_va','vdi_gemessen'], calcVdi2035);
+  byId('vdi_umlauf').addEventListener('change', calcVdi2035);
+
+  on(['ol_gph','ol_pref','ol_p','ol_rho','ol_hu','ol_eta'], calcDueseKw);
+  on(['dv_kw','dv_p','dv_pref','dv_rho','dv_hu','dv_eta'], calcDuesenvorschlag);
+  buildDuesenTabelle();
+
+  byId('gv_art').addEventListener('change', function(){ updateGasHiField(); calcGasFromQ(); });
+  byId('gv_q').addEventListener('input', calcGasFromQ);
+  byId('gv_v').addEventListener('input', calcGasFromV);
+  byId('gv_eta').addEventListener('input', function(){ calcGasFromQ(); });
+  byId('gv_hi').addEventListener('input', function(){ calcGasFromQ(); });
+  on(['gd_val'], calcGasdruck);
+  byId('gd_unit').addEventListener('change', calcGasdruck);
+
+  on(['gsw_kw'], calcGasstroemungswaechter);
+  byId('gsw_art').addEventListener('change', calcGasstroemungswaechter);
+
+  on(['le_we','le_sp','le_lt'], calcLegionellen);
+  byId('le_nutz').addEventListener('change', calcLegionellen);
+
+  document.addEventListener('input', saveAllInputs);
+  document.addEventListener('change', saveAllInputs);
+
+  restoreAllInputs();
+
+  var lastTab = null;
+  try{ lastTab = localStorage.getItem('shk_lasttab'); }catch(e){}
+  if(lastTab && byId(lastTab)) switchTab(lastTab); else switchTab('rohrnetz');
+
+  updateGasHiField();
+  recalcAll();
+
+  registerPwa();
+}
+
+function registerPwa(){
+  try{
+    var manifest = {
+      name: 'SHK Toolbox Profi',
+      short_name: 'SHK Toolbox',
+      start_url: '.',
+      display: 'standalone',
+      background_color: '#0f172a',
+      theme_color: '#0d6efd',
+      icons: [{
+        src: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="%230d6efd"/><text x="50" y="68" font-size="55" text-anchor="middle" fill="white">%F0%9F%94%A7</text></svg>',
+        sizes: '192x192',
+        type: 'image/svg+xml'
+      }]
+    };
+    var blob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+    var link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+
+    if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+      var swCode = "self.addEventListener('install',function(e){self.skipWaiting();});" +
+                   "self.addEventListener('activate',function(e){self.clients.claim();});" +
+                   "self.addEventListener('fetch',function(e){});";
+      var swBlob = new Blob([swCode], {type:'application/javascript'});
+      var swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(function(){});
+    }
+  }catch(e){ /* kein Problem – App funktioniert auch ohne PWA-Installation */ }
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
